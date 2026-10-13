@@ -1342,7 +1342,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
 
     async function processPurchase(isExpressCheckout = false) {
       const btn = document.getElementById('btn-buy');
-      const { intentId } = window._autoInitData || {};
+      const { customerId, intentId } = window._autoInitData || {};
       const customerName  = localStorage.getItem('snapi_customer_name') || 'Valued Customer';
       const customerEmail = localStorage.getItem('snapi_customer_email') || (intentId ? `customer_${intentId.slice(-8)}@snapibaby.me` : `customer_${Date.now()}@snapibaby.me`);
 
@@ -1377,20 +1377,12 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
           return;
         }
       }
-            btn.innerHTML = btn.dataset.defaultLabel || 'Complete Purchase 🚀';
-            btn.style.opacity = '1';
-            btn.disabled = false;
-          }
-          return;
-        }
-      }
 
       // ── Criar pedido no Supabase ──
       const hasBump    = document.getElementById('bumpCheck')?.checked ?? false;
       const planName   = plan || 'premium';
       const themesSelected = JSON.parse(localStorage.getItem('snapi_themes') || '[]');
       const babyPhotoUrls  = JSON.parse(localStorage.getItem('snapi_baby_photo_urls') || '[]');
-      const { customerId, intentId } = window._autoInitData || {};
 
       let order = null;
       try {
