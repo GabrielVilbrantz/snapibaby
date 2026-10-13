@@ -333,24 +333,28 @@ h1, h2, h3, h4 {
 /* CTA Button */
 .btn-hero-cta {
     width: 100%;
-    background: var(--primary-dark);
+    background: linear-gradient(135deg, #ff4d6d 0%, #e11d48 100%);
     color: #fff;
-    padding: 16px 24px;
+    padding: 18px 28px;
     border: none;
-    border-radius: 9px;
-    font-size: 1.05rem;
-    font-weight: 700;
+    border-radius: 50px;
+    font-size: 1.15rem;
+    font-weight: 800;
     cursor: pointer;
     font-family: var(--font-main);
-    letter-spacing: 0.2px;
-    transition: background 0.2s, transform 0.2s;
-    display: block;
-    box-shadow: 0 4px 15px rgba(255, 77, 109, 0.35);
+    letter-spacing: 0.3px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 8px 30px rgba(255, 77, 109, 0.45);
 }
 .btn-hero-cta:hover {
-    background: #e0304d;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(255, 77, 109, 0.5);
+    background: linear-gradient(135deg, #e0304d 0%, #be123c 100%);
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 12px 35px rgba(255, 77, 109, 0.6);
 }
 
 /* Trust Row */
@@ -1222,7 +1226,7 @@ footer { background: var(--text-dark); color: white; padding: 60px 0 20px; margi
     .badge-viral { font-size: 0.78rem; padding: 6px 12px; }
     .hero-image-wrapper { display: none; } /* Hide carousel on mobile — focus on conversion */
     .hero-cta-box { padding: 18px 16px 14px; }
-    .btn-hero-cta { font-size: 1rem; padding: 15px 20px; }
+    .btn-hero-cta { font-size: 1.08rem; padding: 16px 20px; border-radius: 50px; }
     .hero-trust-row { font-size: 0.74rem; gap: 10px; }
     .hero .subtitle { font-size: 0.97rem; }
 

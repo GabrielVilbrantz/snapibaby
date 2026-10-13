@@ -725,7 +725,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
   <!-- BANNER -->
   <div style="background:#fff0f4; text-align:center; padding:10px 0;">
     <a href="#btn-buy" onclick="document.getElementById('btn-buy').scrollIntoView({behavior:'smooth'}); return false;">
-      <img src="checkout_es.jpg" alt="SnapiBaby — Turn Moments Into Unforgettable Memories"
+      <img src="checkout.jpeg" alt="SnapiBaby — Turn Moments Into Unforgettable Memories"
         style="max-width:860px; width:100%; display:inline-block; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.12);">
     </a>
   </div>
@@ -733,39 +733,17 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
   <div class="checkout-wrapper">
     <div class="site-header">
       <h2>🍼 SnapiBaby</h2>
-      <p>Secure Encrypted Environment 🔒 · Photos delivered to your email in minutes.</p>
+      <p>Secure Encrypted Environment 🔒 · Instant access right after payment.</p>
     </div>
 
     <div class="checkout-container">
 
-      <!-- LEFT: FORM -->
+      <!-- LEFT: PAYMENT FORM -->
       <div class="checkout-form">
 
-        <!-- STEP 1 -->
+        <!-- PAYMENT CARD -->
         <div class="card">
-          <div class="card-header">👤 1. Your Details (Where we'll send your photos)</div>
-
-          <!-- UNIFIED FIELDS -->
-          <div class="cashback-box">
-            <div class="cashback-icon">🍼✨</div>
-            <h4>Sign up and receive everything in your inbox!</h4>
-            <p>Your <strong>HD photos</strong>, exclusive <strong>cashback coupons</strong>, and the latest
-              <strong>SnapiBaby news</strong> — all delivered straight to you.</p>
-            <div class="cashback-fields" id="cashbackFields">
-              <input type="text" id="cashbackName" placeholder="Your full name (e.g. Sarah Johnson)">
-              <input type="email" id="cashbackEmail" placeholder="Your best email address">
-              <button class="cashback-btn" onclick="claimCashback()">✨ Confirm & Receive My Photos</button>
-            </div>
-            <div class="cashback-success" id="cashbackSuccess">
-              🎉 You're in! Your photos will be sent to this email. Coupon <strong>SNAPI10</strong> is on its way too —
-              10% off your next order!
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 2: PAYMENT -->
-        <div class="card" style="margin-top: 24px;">
-          <div class="card-header">💳 2. Secure Payment</div>
+          <div class="card-header">💳 Instant &amp; Secure Payment</div>
 
           <!-- 100% SECURE BADGE (SVG) -->
           <div class="secure-badge-wrap">
@@ -820,9 +798,9 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
           <!-- EXPRESS CHECKOUT ELEMENT (Apple Pay / Google Pay) -->
           <div id="express-checkout-element" style="margin-bottom:12px;"></div>
           
-          <!-- STRIPE PAYMENT ELEMENT — Google Pay, Apple Pay, PIX, Cartão e mais -->
+          <!-- STRIPE PAYMENT ELEMENT — Google Pay, Apple Pay, Cards -->
           <div class="form-group" style="margin-top:12px;">
-            <label>💳 Forma de Pagamento</label>
+            <label>💳 Payment Method</label>
             <div id="payment-element" style="margin-top:4px;"></div>
             <div id="card-errors" style="color:#ef4444;font-size:0.83rem;margin-top:8px;min-height:18px;"></div>
           </div></div>
@@ -885,10 +863,9 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
               src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png"
               alt="Visa">
             <img
-              src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo%E2%80%94pix_powered_by_Banco_Central_%28Brazil%2C_2020%29.svg"
-              alt="Pix"
-              style="height:20px;width:auto;"
-              onerror="this.style.display='none'">
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/1200px-American_Express_logo_%282018%29.svg.png"
+              alt="American Express"
+              style="height:20px;width:auto;">
           </div>
         </div>
       </div>
@@ -1114,20 +1091,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
   </style>
 
   <script>
-    // ===== CASHBACK =====
-    function claimCashback() {
-      const name = document.getElementById('cashbackName').value.trim();
-      const email = document.getElementById('cashbackEmail').value.trim();
-      if (!name || !email || !email.includes('@')) {
-        alert('Please enter your name and email to continue! 🍼');
-        return;
-      }
-      // Save to localStorage so success page can pre-fill
-      localStorage.setItem('snapi_customer_name', name);
-      localStorage.setItem('snapi_customer_email', email);
-      document.getElementById('cashbackFields').style.display = 'none';
-      document.getElementById('cashbackSuccess').style.display = 'block';
-    }
+
 
     // ===== TESTIMONIALS =====
     const checkoutTestimonials = [
@@ -1163,12 +1127,12 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
       premium:  'Premium Package — 30 Photos',
     };
 
-    // State — default BRL pra não ficar vazio enquanto carrega
-    let detectedCountry  = 'BR';
-    let detectedCurrency = 'brl';
-    let detectedSymbol   = 'R$';
+    // State — default US / USD (EUA primário)
+    let detectedCountry  = 'US';
+    let detectedCurrency = 'usd';
+    let detectedSymbol   = '$';
     let detectedZeroDecimal = false;
-    let basePrice  = 97.00;
+    let basePrice  = 47.00;
     let bumpPrice = 7.00;
 
     document.getElementById('plan-name').innerText = PLAN_NAMES[plan] || PLAN_NAMES.premium;
@@ -1183,10 +1147,12 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
       return `${detectedSymbol}${Number(amount).toFixed(2)}`;
     }
 
-    // Carrega preço real do backend (usa header x-country da Netlify)
+    // Carrega preço real do backend (usa header x-country da Netlify + fuso horário do navegador)
     (async () => {
       try {
-        const res = await fetch('/.netlify/functions/get-pricing', { signal: AbortSignal.timeout(4000) });
+        const tz = (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+        const savedCountry = localStorage.getItem('snapi_user_country') || '';
+        const res = await fetch(`/.netlify/functions/get-pricing?tz=${encodeURIComponent(tz)}&country=${encodeURIComponent(savedCountry)}`, { signal: AbortSignal.timeout(4000) });
         if (!res.ok) return;
         const d = await res.json();
 
@@ -1216,7 +1182,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
         autoInitPaymentElement();
 
       } catch(e) {
-        console.warn('get-pricing failed, usando default BRL:', e.message);
+        console.warn('get-pricing failed, usando default USD:', e.message);
         // Mesmo sem pricing, tentar inicializar o Payment Element
         autoInitPaymentElement();
       }
@@ -1341,24 +1307,13 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
         expressCheckoutElement.mount('#express-checkout-element');
 
         expressCheckoutElement.on('click', (event) => {
-          const emailInput = document.getElementById('cashbackEmail');
-          const email = emailInput?.value.trim();
-          if (!email || !email.includes('@')) {
-            event.preventDefault();
-            document.getElementById('card-errors').textContent = 'Please enter your email above before using Apple Pay / Google Pay.';
-            emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            emailInput.focus();
-          } else {
-            event.resolve();
-          }
+          event.resolve();
         });
 
         expressCheckoutElement.on('confirm', async (event) => {
-          // Quando o usuário autoriza no Apple Pay, criamos a order no Supabase e finalizamos a compra!
           const btn = document.getElementById('btn-buy');
           if (btn) btn.innerHTML = '<div class="btn-spinner"></div> Processing...';
-          
-          await processPurchase(true); // O processPurchase já cria a order e chama confirmPayment com redirect!
+          await processPurchase(true);
         });
 
         paymentElement.on('change', ({ value }) => {
@@ -1366,10 +1321,8 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
           const method = value?.type || '';
           const btn = document.getElementById('btn-buy');
           if (btn) {
-            if (method === 'boleto') {
-              btn.innerHTML = 'Gerar Boleto 🏦';
-            } else if (method === 'paypal') {
-              btn.innerHTML = 'Continuar para o PayPal →';
+            if (method === 'paypal') {
+              btn.innerHTML = 'Pay with PayPal →';
             } else {
               btn.innerHTML = btn.dataset.defaultLabel || 'Complete Purchase 🚀';
             }
@@ -1389,15 +1342,9 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
 
     async function processPurchase(isExpressCheckout = false) {
       const btn = document.getElementById('btn-buy');
-      const customerName  = document.getElementById('cashbackName')?.value.trim() || '';
-      const customerEmail = document.getElementById('cashbackEmail')?.value.trim() || '';
-
-      // Validação de email
-      if (!customerEmail || !customerEmail.includes('@')) {
-        document.getElementById('cashbackEmail')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        document.getElementById('card-errors').textContent = 'Please enter a valid email address.';
-        return;
-      }
+      const { intentId } = window._autoInitData || {};
+      const customerName  = localStorage.getItem('snapi_customer_name') || 'Valued Customer';
+      const customerEmail = localStorage.getItem('snapi_customer_email') || (intentId ? `customer_${intentId.slice(-8)}@snapibaby.me` : `customer_${Date.now()}@snapibaby.me`);
 
       // Salvar dados no localStorage para recuperação no success.html se necessário
       localStorage.setItem('snapi_customer_name', customerName);
@@ -1423,6 +1370,13 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
           document.getElementById('card-errors').textContent = err.message || 'Payment initialization failed. Please try again.';
           document.getElementById('card-errors').style.color = '#ef4444';
           if (btn) {
+            btn.innerHTML = btn.dataset.defaultLabel || 'Complete Purchase 🚀';
+            btn.style.opacity = '1';
+            btn.disabled = false;
+          }
+          return;
+        }
+      }
             btn.innerHTML = btn.dataset.defaultLabel || 'Complete Purchase 🚀';
             btn.style.opacity = '1';
             btn.disabled = false;
@@ -1475,13 +1429,16 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
         + `&async=1`;
 
       const confirmParams = {
-        return_url: returnUrl,
-        receipt_email: customerEmail
+        return_url: returnUrl
       };
 
-      if (!isExpressCheckout) {
+      if (customerEmail && customerEmail.includes('@') && !customerEmail.includes('@snapibaby.me')) {
+        confirmParams.receipt_email = customerEmail;
+      }
+
+      if (!isExpressCheckout && customerName) {
         confirmParams.payment_method_data = {
-          billing_details: { name: customerName, email: customerEmail }
+          billing_details: { name: customerName }
         };
       }
 

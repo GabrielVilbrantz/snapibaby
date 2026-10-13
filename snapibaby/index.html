@@ -349,7 +349,7 @@ a.tag-tema:hover {
       <a href="#blog">Blog</a>
     </nav>
     <div class="nav-right">
-      <a href="#nome-do-bebe" class="btn-sm btn-primary" data-i18n="nav_start">Start Now</a>
+      <a href="app.html" class="btn-sm btn-primary" data-i18n="nav_start">Start Now ✨</a>
       <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -361,7 +361,7 @@ a.tag-tema:hover {
     <a href="#depoimentos" class="mobile-nav-link" data-i18n="nav_reviews">Reviews</a>
     <a href="#planos" class="mobile-nav-link" data-i18n="nav_pricing">Pricing</a>
     <a href="#blog" class="mobile-nav-link">Blog</a>
-    <a href="#nome-do-bebe" class="btn-primary mobile-nav-cta" data-i18n="nav_start_emoji">Start Now ✨</a>
+    <a href="app.html" class="btn-primary mobile-nav-cta" data-i18n="nav_start_emoji">Start Now ✨</a>
   </div>
 </header>
 
@@ -380,10 +380,8 @@ a.tag-tema:hover {
         <p class="subtitle" data-i18n-html="hero_sub">Send the photos you already have on your phone. Choose your theme. Receive portraits worthy of a professional studio <strong>before your baby's next nap.</strong></p>
         <div class="hero-cta-box" id="nome-do-bebe">
           <div class="hero-urgency" data-i18n="hero_urgency">🍼 Tiny fingers. Sleepy stretches. Newborn curls. This phase changes faster than most moms expect.</div>
-          <label for="babyName" data-i18n="hero_label">What's your baby's name?</label>
-          <input type="text" id="babyName" placeholder="e.g. Sophia, Noah, Luna..." class="hero-input" data-i18n-ph="hero_ph" />
-          <button id="btnStartMagic" class="btn-hero-cta animate-pulse" data-i18n="hero_cta">Create My Baby's Photos Now →</button>
-          <div class="hero-trust-row">
+          <a href="app.html" id="btnStartMagic" class="btn-hero-cta animate-pulse" data-i18n="hero_cta">Start Now — Create My Baby's Photos ✨</a>
+          <div class="hero-trust-row" style="margin-top:16px;">
             <span data-i18n="hero_t1">✓ No photographer, no studio, no fortune</span>
             <span data-i18n="hero_t2">✓ Ready in up to 15 minutes</span>
             <span data-i18n="hero_t3">✓ 7-day guarantee (100% money back)</span>
@@ -417,7 +415,7 @@ a.tag-tema:hover {
         <p style="font-size: 1.08rem; color: #555; line-height: 1.85; margin: 0;" data-i18n="pain_p2">But in a few short weeks, the face changes. The body grows. And one day you'll scroll through your phone gallery looking for that version of your child that no longer exists, wishing you had captured more.</p>
         <p style="font-size: 1.12rem; font-weight: 700; color: #1a1a2e; line-height: 1.7; margin: 8px 0 0;" data-i18n="pain_p3">We didn't build SnapiBaby just to take pretty photos. We built it to preserve a chapter you only live once.</p>
       </div>
-      <a href="#nome-do-bebe" class="btn-primary" style="display: inline-block; padding: 16px 38px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;" data-i18n="pain_cta">Preserve This Moment →</a>
+      <a href="app.html" class="btn-primary" style="display: inline-block; padding: 16px 38px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;" data-i18n="pain_cta">Preserve This Moment →</a>
     </div>
   </section>
 
@@ -534,7 +532,7 @@ a.tag-tema:hover {
       </div>
 
       <div style="text-align: center; margin-top: 10px;">
-        <a href="#nome-do-bebe" class="btn-primary" style="display: inline-block; padding: 16px 40px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;" data-i18n="hiw_cta">
+        <a href="app.html" class="btn-primary" style="display: inline-block; padding: 16px 40px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;" data-i18n="hiw_cta">
           Create My Baby's Photos →
         </a>
       </div>
@@ -929,7 +927,7 @@ a.tag-tema:hover {
       </div>
 
       <div style="text-align: center; margin-top: 36px;">
-        <a href="#nome-do-bebe" class="btn-primary" style="display: inline-block; padding: 16px 40px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;">
+        <a href="app.html" class="btn-primary" style="display: inline-block; padding: 16px 40px; font-size: 1.05rem; border-radius: 50px; text-decoration: none;">
           Save Hundreds &amp; Create Now →
         </a>
       </div>
@@ -981,7 +979,7 @@ a.tag-tema:hover {
       .vsp-video-wrap {
         position: relative;
         padding-bottom: 177.78%;
-        background: #1a1a2e;
+        background: linear-gradient(135deg, #fff0f3 0%, #fce7f3 100%);
         overflow: hidden;
       }
       .vsp-video-wrap video {
@@ -989,14 +987,17 @@ a.tag-tema:hover {
         width: 100%; height: 100%;
         object-fit: cover;
         cursor: pointer;
+        background: transparent;
+        display: block;
       }
       .vsp-play-overlay {
         position: absolute; inset: 0;
         display: flex; flex-direction: column;
         align-items: center; justify-content: center;
         gap: 10px; cursor: pointer;
-        background: rgba(0,0,0,0.18);
-        transition: opacity 0.3s;
+        background: rgba(0, 0, 0, 0.22);
+        backdrop-filter: blur(1px);
+        transition: opacity 0.3s ease;
       }
       .vsp-play-overlay.hidden { opacity: 0; pointer-events: none; }
       .vsp-play-btn {
@@ -1035,7 +1036,7 @@ a.tag-tema:hover {
       </div>
 
       <div class="vsp-cta-row">
-        <a href="#nome-do-bebe" id="vsp-cta-btn" class="btn-primary" style="display:inline-block; padding:16px 40px; font-size:1.05rem; border-radius:50px; text-decoration:none;">
+        <a href="app.html" id="vsp-cta-btn" class="btn-primary" style="display:inline-block; padding:16px 40px; font-size:1.05rem; border-radius:50px; text-decoration:none;">
           Create My Baby's Portraits ✨
         </a>
         <p id="vsp-cta-sub" style="margin-top:12px; font-size:0.85rem; color:#aaa;">Ready in minutes · 7-Day Money-Back Guarantee</p>
@@ -1052,10 +1053,10 @@ a.tag-tema:hover {
         cta:     'Create My Baby\'s Portraits ✨',
         ctaSub:  'Ready in minutes · 7-Day Money-Back Guarantee',
         videos: [
-          { src:'videos/video-en-1.mp4', quote:'"My granddaughter\'s portraits made the whole family cry. The most beautiful gift."', author:'~ Patricia L., proud grandma' },
-          { src:'videos/video-en-2.mp4', quote:'"Ordered at midnight. Done before the next feeding. I couldn\'t believe it."',        author:'~ Dorothy K., mom of newborn Noah' },
-          { src:'videos/video-en-3.mp4', quote:'"I cried when I saw the princess portrait. It looked just like a real studio photo."', author:'~ Ashley B., mom of 3-week-old Emma' },
-          { src:'videos/video-en-4.mp4', quote:'"My husband thought I hired a real photographer. I did it from the couch!"',          author:'~ Lauren M., first-time mom' }
+          { src:'videos/video-en-1.mp4', poster:'review-dorothy.png', quote:'"My granddaughter\'s portraits made the whole family cry. The most beautiful gift."', author:'~ Patricia L., proud grandma' },
+          { src:'videos/video-en-2.mp4', poster:'review-ashley.png', quote:'"Ordered at midnight. Done before the next feeding. I couldn\'t believe it."',        author:'~ Dorothy K., mom of newborn Noah' },
+          { src:'videos/video-en-3.mp4', poster:'review-valentina.png', quote:'"I cried when I saw the princess portrait. It looked just like a real studio photo."', author:'~ Ashley B., mom of 3-week-old Emma' },
+          { src:'videos/video-en-4.mp4', poster:'review-lauren.png', quote:'"My husband thought I hired a real photographer. I did it from the couch!"',          author:'~ Lauren M., first-time mom' }
         ]
       },
       es: {
@@ -1065,10 +1066,10 @@ a.tag-tema:hover {
         cta:     'Crear los Retratos de Mi Bebé ✨',
         ctaSub:  'Listo en minutos · Garantía de devolución 100%',
         videos: [
-          { src:'videos/video-es-new-1.mp4', quote:'"Mi esposo creyó que contraté un fotógrafo real. ¡Lo hice desde el sofá!"',          author:'~ Valeria R., mamá primeriza' },
-          { src:'videos/video-es-new-2.mp4', quote:'"Pedí a medianoche. Listo antes de la siguiente toma. ¡Increíble!"',                   author:'~ Camila T., mamá de recién nacido' },
-          { src:'videos/video-es-new-3.mp4', quote:'"Lloré cuando vi el retrato de princesa. Parecía una foto de estudio real."',         author:'~ Sofia M., mamá de Emma de 3 semanas' },
-          { src:'videos/video-es-new-4.mp4', quote:'"La abuela lloró de alegría al ver las fotos. El regalo más especial."',              author:'~ Gabriela L., orgullosa abuela' }
+          { src:'videos/video-es-new-1.mp4', poster:'review-lauren.png', quote:'"Mi esposo creyó que contraté un fotógrafo real. ¡Lo hice desde el sofá!"',          author:'~ Valeria R., mamá primeriza' },
+          { src:'videos/video-es-new-2.mp4', poster:'review-ashley.png', quote:'"Pedí a medianoche. Listo antes de la siguiente toma. ¡Increíble!"',                   author:'~ Camila T., mamá de recién nacido' },
+          { src:'videos/video-es-new-3.mp4', poster:'review-valentina.png', quote:'"Lloré cuando vi el retrato de princesa. Parecía una foto de estudio real."',         author:'~ Sofia M., mamá de Emma de 3 semanas' },
+          { src:'videos/video-es-new-4.mp4', poster:'review-dorothy.png', quote:'"La abuela lloró de alegría al ver las fotos. El regalo más especial."',              author:'~ Gabriela L., orgullosa abuela' }
         ]
       },
       de: {
@@ -1078,8 +1079,8 @@ a.tag-tema:hover {
         cta:     'Portraits Meines Babys Erstellen ✨',
         ctaSub:  'In Minuten fertig · 100% Geld-zurück-Garantie',
         videos: [
-          { src:'videos/video-de-1.mp4', quote:'"Mein Mann dachte, ich hätte einen echten Fotografen engagiert. Ich habe es vom Sofa aus gemacht!"', author:'~ Laura K., Erstmama' },
-          { src:'videos/video-de-2.mp4', quote:'"Die Portraits haben die ganze Familie zum Weinen gebracht. Das schönste Geschenk."',               author:'~ Maria S., stolze Oma' }
+          { src:'videos/video-de-1.mp4', poster:'review-lauren.png', quote:'"Mein Mann dachte, ich hätte einen echten Fotografen engagiert. Ich habe es vom Sofa aus gemacht!"', author:'~ Laura K., Erstmama' },
+          { src:'videos/video-de-2.mp4', poster:'review-dorothy.png', quote:'"Die Portraits haben die ganze Familie zum Weinen gebracht. Das schönste Geschenk."',               author:'~ Maria S., stolze Oma' }
         ]
       },
       fr: {
@@ -1089,7 +1090,7 @@ a.tag-tema:hover {
         cta:     'Créer les Portraits de Mon Bébé ✨',
         ctaSub:  'Prêt en minutes · Garantie satisfait ou remboursé 100%',
         videos: [
-          { src:'videos/video-fr-1.mp4', quote:'"Mon mari pensait que j\'avais engagé un vrai photographe. Je l\'ai fait depuis le canapé !"', author:'~ Chloé M., maman pour la première fois' }
+          { src:'videos/video-fr-1.mp4', poster:'review-lauren.png', quote:'"Mon mari pensait que j\'avais engagé un vrai photographe. Je l\'ai fait desde le canapé !"', author:'~ Chloé M., maman pour la première fois' }
         ]
       }
     };
@@ -1108,13 +1109,14 @@ a.tag-tema:hover {
       CG:'fr', MG:'fr', DZ:'fr', MA:'fr', TN:'fr', HT:'fr'
     };
 
-    // ── Build video card HTML ──────────────────────────────────────────
+    // ── Build video card HTML with instant poster preview ──────────────
     function buildVideoCard(item, idx) {
       var vid = 'vlng' + idx;
       var ovl = 'vplng' + idx;
+      var posterAttr = item.poster ? ' poster="' + item.poster + '"' : '';
       return '<div class="vsp-card">' +
         '<div class="vsp-video-wrap">' +
-          '<video src="' + item.src + '" preload="metadata" playsinline id="' + vid + '"></video>' +
+          '<video src="' + item.src + '#t=0.001"' + posterAttr + ' preload="auto" playsinline webkit-playsinline id="' + vid + '"></video>' +
           '<div class="vsp-play-overlay" id="' + ovl + '">' +
             '<div class="vsp-play-btn">▶</div>' +
           '</div>' +
@@ -1158,8 +1160,18 @@ a.tag-tema:hover {
           else o.classList.add('hidden');
         }
         o.addEventListener('click', play);
-        v.addEventListener('click', function(){ v.pause(); o.classList.remove('hidden'); });
-        v.addEventListener('ended', function(){ v.currentTime=0; o.classList.remove('hidden'); });
+        v.addEventListener('click', function(){
+          if (v.paused) {
+            play();
+          } else {
+            v.pause();
+            o.classList.remove('hidden');
+          }
+        });
+        v.addEventListener('ended', function(){
+          v.currentTime = 0;
+          o.classList.remove('hidden');
+        });
       });
     }
 
@@ -1325,7 +1337,7 @@ a.tag-tema:hover {
         <p style="font-size: 1.05rem; color: rgba(255,255,255,0.75); line-height: 1.8; margin: 0;">You'll remember the tiny fingers. The way they curled up to sleep. The face that kept changing every few days.</p>
         <p style="font-size: 1.12rem; font-weight: 700; color: #ff8fa3; line-height: 1.7; margin: 0;">Save it now, before this version of your baby disappears.</p>
       </div>
-      <a href="#nome-do-bebe" class="btn-primary" style="display: inline-block; padding: 18px 44px; font-size: 1.15rem; font-weight: 800; border-radius: 50px; text-decoration: none; background: linear-gradient(135deg, #f43f75, #ff6b95); color: white; box-shadow: 0 8px 30px rgba(244,63,117,0.45);">Create My Baby's Portraits Now ✨</a>
+      <a href="app.html" class="btn-primary" style="display: inline-block; padding: 18px 44px; font-size: 1.15rem; font-weight: 800; border-radius: 50px; text-decoration: none; background: linear-gradient(135deg, #f43f75, #ff6b95); color: white; box-shadow: 0 8px 30px rgba(244,63,117,0.45);">Create My Baby's Portraits Now ✨</a>
       <p style="color: rgba(255,255,255,0.5); font-size: 0.84rem; margin-top: 16px;">From <span id="closing-price-from">$27</span> &nbsp;·&nbsp; 7-day money-back guarantee &nbsp;·&nbsp; Digital delivery in minutes</p>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 24px;">
         <div style="color: rgba(255,255,255,0.6); font-size: 0.88rem; font-weight: 600;">🔒 Zero risk: 100% guaranteed</div>
@@ -1430,12 +1442,19 @@ a.tag-tema:hover {
 
     // ── Language detection → render correct video testimonials ──
     const countryLangMap = window.SNAPI_COUNTRY_LANG || {};
-    let lang = new URLSearchParams(window.location.search).get('lang') || localStorage.getItem('snapi_lang') || countryLangMap[d.country]; if(new URLSearchParams(window.location.search).get('lang')) { localStorage.setItem('snapi_lang', new URLSearchParams(window.location.search).get('lang')); }
-    if (!lang && navigator.language) {
-      if (navigator.language.startsWith('es')) lang = 'es';
-      else if (navigator.language.startsWith('fr')) lang = 'fr';
-      else if (navigator.language.startsWith('de')) lang = 'de';
-      else if (navigator.language.startsWith('pt')) lang = 'pt';
+    let lang = new URLSearchParams(window.location.search).get('lang');
+    if (!lang) {
+      // Prioridade máxima: EUA e países de língua inglesa rodam 100% em inglês (oferta principal)
+      if (d.country === 'US' || !d.country || d.country === 'CA' || d.country === 'GB' || d.country === 'AU' || d.country === 'NZ') {
+        lang = 'en';
+        try { localStorage.setItem('snapi_lang', 'en'); } catch(e) {}
+      } else if (countryLangMap[d.country]) {
+        lang = countryLangMap[d.country];
+      } else {
+        lang = localStorage.getItem('snapi_lang') || 'en';
+      }
+    } else {
+      try { localStorage.setItem('snapi_lang', lang); } catch(e) {}
     }
     lang = lang || 'en';
     
@@ -1451,16 +1470,12 @@ a.tag-tema:hover {
     }
 
     // ── Ticker: localiza valor de economia ──────────────────────
-    // Calcula economiza vs estúdio tradicional (referência: $800 USD)
-    // Para não-USD usamos o plano premium como proxy do valor economizado
     try {
       let savingDisplay;
       if (d.currency === 'usd') {
         const saved = Math.round(800 - s);
         if (saved > 0) savingDisplay = `${sym}${saved}`;
       } else {
-        // Para moedas locais: mostramos o preço do plano premium como "quanto você economiza"
-        // ex: BR = R$119 → "Save over R$119 vs studio"
         savingDisplay = `${fmt(p)}`;
       }
       if (savingDisplay) {
@@ -1474,27 +1489,19 @@ a.tag-tema:hover {
     console.log(`[geo-pricing] country=${d.country} lang=${lang} currency=${d.currency} starter=${fmtS} classic=${fmtC} premium=${fmtP}`);
   } catch(e) {
     console.warn('get-pricing (homepage): fallback to static prices', e.message);
-    let fallbackLang = new URLSearchParams(window.location.search).get('lang') || localStorage.getItem('snapi_lang') || 'en';
-    if (navigator.language) {
-      if (navigator.language.startsWith('es')) fallbackLang = 'es';
-      else if (navigator.language.startsWith('fr')) fallbackLang = 'fr';
-      else if (navigator.language.startsWith('de')) fallbackLang = 'de';
-      else if (navigator.language.startsWith('pt')) fallbackLang = 'pt';
-    }
+    let fallbackLang = new URLSearchParams(window.location.search).get('lang') || 'en';
     if (typeof window.SNAPI_RENDER_VIDEOS === 'function') window.SNAPI_RENDER_VIDEOS(fallbackLang);
     if (typeof window.SNAPI_APPLY_I18N === 'function') window.SNAPI_APPLY_I18N(fallbackLang);
   }
 })();
 </script>
 <script>
-document.getElementById('btnStartMagic').addEventListener('click', function() {
-  const name = document.getElementById('babyName').value;
-  if (name) {
-    window.location.href = 'app.html?baby=' + encodeURIComponent(name);
-  } else {
-    alert(window._SNAPI_ALERT_NAME || "Please enter your baby's name to continue! 🥰");
-  }
-});
+var btnStartMagic = document.getElementById('btnStartMagic');
+if (btnStartMagic) {
+  btnStartMagic.addEventListener('click', function(e) {
+    window.location.href = 'app.html';
+  });
+}
 
 // ── Botões de plano → app.html (upload de foto antes de pagar) ──────────
 document.getElementById('btn-starter').addEventListener('click', function() {
@@ -1743,7 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- MOBILE STICKY BUY BAR -->
 <div class="sticky-buy-bar" id="stickyBuyBar">
   <div class="sticky-price">From <strong>$27</strong> <span>$59</span></div>
-  <button class="sticky-cta" onclick="document.getElementById('babyName').scrollIntoView({behavior:'smooth'}); document.getElementById('babyName').focus();">Create My Baby's Photos ✨</button>
+  <a href="app.html" class="sticky-cta" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">Start Now ✨</a>
 </div>
 
 
@@ -1914,9 +1921,9 @@ document.addEventListener('DOMContentLoaded', () => {
       hero_h2:'Y puedes tenerlas listas en 15 minutos, <span class="hero-highlight">sin salir de casa.</span>',
       hero_sub:'Envía las fotos que ya tienes en tu celular. Elige tu tema. Recibe retratos dignos de un estudio profesional <strong>antes de la próxima siesta de tu bebé.</strong>',
       hero_urgency:'🍼 Deditos pequeños. Estiramientos dormilones. Rizos de recién nacido. Esta etapa cambia más rápido de lo que la mayoría de las mamás esperan.',
-      hero_label:'¿Cómo se llama tu bebé?',
+      hero_label:'Nombre de tu bebé (opcional):',
       hero_ph:'ej. Sofía, Mateo, Luna...',
-      hero_cta:'Crear las Fotos de Mi Bebé Ahora →',
+      hero_cta:'Crear las Fotos de Mi Bebé Ahora ✨',
       hero_t1:'✓ Sin fotógrafo, sin estudio, sin gastar una fortuna',
       hero_t2:'✓ Listo en hasta 15 minutos',
       hero_t3:'✓ Garantía de 7 días (100% reembolso)',

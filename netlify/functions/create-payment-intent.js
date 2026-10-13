@@ -59,7 +59,7 @@ const PRICING = {
   HU: { currency: 'huf', symbol: 'Ft',   plans: { starter: 649700,  classic: 999700,  premium: 1329700 }, bump: 99700  },
 
   // ── PREÇOS DEDICADOS ──────────────────────────────────────
-  MX: { currency: 'usd', symbol: '$',    plans: { starter: 1700,    classic: 2700,    premium: 3700    }, bump: 700    },
+  MX: { currency: 'mxn', symbol: '$',    plans: { starter: 34900,   classic: 54900,   premium: 74900   }, bump: 13900  },
   // Brasil — R$87 / R$117 / R$147
   BR: { currency: 'brl', symbol: 'R$',   plans: { starter: 8700,    classic: 11700,   premium: 14700   }, bump: 1700   },
   AR: { currency: 'ars', symbol: 'AR$',  plans: { starter: 1799700, classic: 2499700, premium: 3199700 }, bump: 399700 },
@@ -108,11 +108,23 @@ exports.handler = async (event) => {
     babyPhotoUrls = [],
     themesSelected = [],
     country: bodyCountry,
+    timezone: bodyTimezone,
     exitDiscount = false, // flag do exit-intent scratch card (10% off real)
   } = body;
 
-  // Header Netlify tem prioridade (mais confiável que o frontend)
-  const country = (event.headers['x-country'] || bodyCountry || 'US').toUpperCase();
+  // Header Netlify tem prioridade, fallback para bodyCountry ou timezone
+  let country = (event.headers['x-country'] || event.headers['x-nf-country'] || bodyCountry || '').toUpperCase();
+  if (!country && bodyTimezone) {
+    if (bodyTimezone.includes('London')) country = 'GB';
+    else if (bodyTimezone.includes('Mexico')) country = 'MX';
+    else if (bodyTimezone.includes('Paris') || bodyTimezone.includes('Berlin') || bodyTimezone.includes('Madrid') || bodyTimezone.includes('Rome')) country = 'FR';
+    else if (bodyTimezone.includes('Sao_Paulo')) country = 'BR';
+    else if (bodyTimezone.includes('Tokyo')) country = 'JP';
+    else if (bodyTimezone.includes('Toronto') || bodyTimezone.includes('Vancouver')) country = 'CA';
+    else if (bodyTimezone.includes('Sydney') || bodyTimezone.includes('Melbourne')) country = 'AU';
+  }
+  if (!country) country = 'US';
+
   const pricing  = PRICING[country] || PRICING.DEFAULT;
   const cur      = pricing.currency;
   const isZero   = ZERO_DECIMAL.has(cur);

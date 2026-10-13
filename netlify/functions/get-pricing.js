@@ -91,8 +91,8 @@ const PRICING = {
   // PREÇOS DEDICADOS (Brasil, México, demais LATAM, África do Sul)
   // ═══════════════════════════════════════════════════════════
 
-  // México (USD) — Tier B: $17/$27/$37
-  MX: { currency: 'usd', symbol: '$',    plans: { starter: 1700,    classic: 2700,    premium: 3700    }, bump: 700    },
+  // México (MXN) — Preço local em pesos mexicanos (evita bloqueio bancário de moeda estrangeira)
+  MX: { currency: 'mxn', symbol: '$',    plans: { starter: 34900,   classic: 54900,   premium: 74900   }, bump: 13900  },
 
   // Brasil — R$87 / R$117 / R$147 (≈ US$15/20/25 — mercado BR)
   BR: { currency: 'brl', symbol: 'R$',   plans: { starter: 8700,    classic: 11700,   premium: 14700   }, bump: 1700   },

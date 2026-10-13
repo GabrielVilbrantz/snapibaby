@@ -628,39 +628,38 @@ body { background: #f4f6fa; }
   <input type="file" id="fotoBebe" accept="image/*" multiple style="display: none;" onchange="handlePhotoUpload(event)">
 
   <div class="upload-area" id="step-upload" onclick="document.getElementById('fotoBebe').click()">
-    <div class="upload-icon" style="pointer-events: none;"></div>
-    <div class="upload-text" style="pointer-events: none;">Step 1: Upload at least 3 photos of your baby</div>
-    <div class="upload-sub" style="pointer-events: none;">Tap to select multiple photos at once</div>
+    <div class="upload-icon" style="pointer-events: none;">📸✨</div>
+    <div class="upload-text" style="pointer-events: none;">Step 1: Upload 1 to 5 photos of your baby</div>
+    <div class="upload-sub" style="pointer-events: none;">Just 1 photo is enough to create magic! Tap to select from your phone</div>
     <br>
-    <button class="btn-primary" style="pointer-events: none;">Choose Photos</button>
+    <button class="btn-primary" style="pointer-events: none;">Choose Photos 🍼</button>
   </div>
 
   <div id="upload-section">
 
   <!-- Requirements notice -->
   <div class="photo-requirements" id="photoRequirements">
-    <div class="photo-req-icon"></div>
+    <div class="photo-req-icon">💡</div>
     <div class="photo-req-text">
-      <strong>For best results, send at least 3 photos where:</strong><br>
-       Baby's face is <strong>clearly visible and well-lit</strong><br>
-       Photos are taken from <strong>different angles</strong><br>
-       At least one photo shows the <strong>full face (front view)</strong><br>
-      Avoid blurry, dark, or covered face photos
+      <strong>Quick tips for best results:</strong><br>
+      ✓ Baby's face is <strong>clearly visible & well-lit</strong><br>
+      ✓ <strong>No pacifier or big hats</strong> covering the face<br>
+      ✓ Casual phone photos work wonderfully — no studio prep needed!
     </div>
   </div>
 
   <!-- Counter -->
   <div class="photo-counter" id="photoCounter" style="display:none;">
     <div class="counter-dot"></div>
-    <span id="counterText">0 photos selected — minimum 3 required</span>
+    <span id="counterText">0 photos selected</span>
   </div>
 
   <!-- Photo previews -->
   <div class="photo-previews" id="photoPreviews"></div>
 
-  <!-- Advance button (hidden until 3+ photos) -->
+  <!-- Advance button (hidden until 1+ photos) -->
   <div style="margin-top: 20px; text-align: center;">
-    <button class="btn-primary btn-advance" id="btn-advance-upload" style="display:none; max-width:400px; width:100%; padding:15px; font-size:1.1rem;" onclick="showThemes()">Continue — Choose Themes</button>
+    <button class="btn-primary btn-advance" id="btn-advance-upload" style="display:none; max-width:400px; width:100%; padding:15px; font-size:1.1rem;" onclick="showThemes()">Continue — Choose Themes ✨</button>
   </div>
 
   </div>
@@ -848,7 +847,8 @@ const ALL_PHOTOS = [
 // Baby name + plan from URL
 const urlParams = new URLSearchParams(window.location.search);
 const babyName = urlParams.get('baby') || 'your baby';
-document.getElementById('display-baby-name').textContent = babyName;
+const dispNameEl = document.getElementById('display-baby-name');
+if (dispNameEl) dispNameEl.textContent = babyName;
 document.querySelectorAll('.baby-name-span').forEach(s => s.textContent = babyName);
 
 // Pre-selected plan from home page pricing buttons (?plano=starter/classic/premium)

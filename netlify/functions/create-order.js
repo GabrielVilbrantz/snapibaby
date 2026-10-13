@@ -42,19 +42,22 @@ exports.handler = async (event) => {
     babyPhotoUrls
   } = body;
 
-  if (!customerEmail || !plan || !stripePaymentIntent) {
-    return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'Missing required fields' }) };
+  if (!plan || !stripePaymentIntent) {
+    return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'Missing required fields (plan or stripePaymentIntent)' }) };
   }
 
-  console.log(`create-order: ${customerEmail}, plan=${plan}, pi=${stripePaymentIntent}`);
+  const finalEmail = customerEmail || `customer_${stripePaymentIntent.slice(-8)}@snapibaby.me`;
+  const finalName  = customerName  || 'Valued Customer';
+
+  console.log(`create-order: ${finalEmail}, plan=${plan}, pi=${stripePaymentIntent}`);
   console.log(`create-order: themes=${JSON.stringify(themesSelected)}, photos=${JSON.stringify(babyPhotoUrls)}`);
 
   try {
     const { data, error } = await db
       .from('orders')
       .insert({
-        customer_name:         customerName   || '',
-        customer_email:        customerEmail,
+        customer_name:         finalName,
+        customer_email:        finalEmail,
         plan,
         base_price:            basePrice      || 0,
         bump_added:            bumpAdded      || false,
