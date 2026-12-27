@@ -94,6 +94,9 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='coupon_counted') THEN
     ALTER TABLE orders ADD COLUMN coupon_counted BOOLEAN DEFAULT FALSE;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='notes') THEN
+    ALTER TABLE orders ADD COLUMN notes TEXT;
+  END IF;
 END $$;
 
 -- 4. Índices para performance no painel e validação rápida de cupons
@@ -119,30 +122,37 @@ CREATE POLICY "service_role full access payouts" ON commission_payouts
   TO service_role USING (true) WITH CHECK (true);
 
 -- 6. Função para incrementar usos do cupom de forma atômica (evita race condition)
-CREATE OR REPLACE FUNCTION increment_coupon_uses(p_influencer_id UUID)
-RETURNS VOID AS $$
+CREATE OR REPLACE FUNCTION public.increment_coupon_uses(p_influencer_id UUID)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
-  UPDATE influencers
+  UPDATE public.influencers
   SET uses_count = uses_count + 1,
       updated_at = NOW()
   WHERE id = p_influencer_id;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 -- Restringe execução da função RPC apenas ao service_role
-REVOKE ALL ON FUNCTION increment_coupon_uses(UUID) FROM PUBLIC;
-REVOKE ALL ON FUNCTION increment_coupon_uses(UUID) FROM anon;
-REVOKE ALL ON FUNCTION increment_coupon_uses(UUID) FROM authenticated;
-GRANT EXECUTE ON FUNCTION increment_coupon_uses(UUID) TO service_role;
+REVOKE ALL ON FUNCTION public.increment_coupon_uses(UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.increment_coupon_uses(UUID) FROM anon;
+REVOKE ALL ON FUNCTION public.increment_coupon_uses(UUID) FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_coupon_uses(UUID) TO service_role;
 
 -- 7. Trigger de updated_at em influencers
-CREATE OR REPLACE FUNCTION set_updated_at()
-RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
 BEGIN
   NEW.updated_at := NOW();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_influencers_updated_at ON influencers;
 CREATE TRIGGER trg_influencers_updated_at
