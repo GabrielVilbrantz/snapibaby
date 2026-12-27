@@ -3,12 +3,15 @@
 // URL: /.netlify/functions/stripe-webhook (POST)
 //
 // CRITICAL: Must return 200 to Stripe within 10 seconds.
-// So we only verify the event, update DB, send confirmation email,
-// then KICK OFF generation asynchronously via process-order.
+// Verifies event, updates DB (including influencer attribution,
+// commission & coupon usage counter idempotently), sends email,
+// and triggers process-order-background async.
 // ============================================================
 
 const { createClient } = require('@supabase/supabase-js');
 const Stripe = require('stripe');
+const { toDisplay } = require('./lib/pricing');
+const { calculateCommission } = require('./lib/coupons');
 
 const SUPABASE_URL          = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE      = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -43,6 +46,22 @@ exports.handler = async (event) => {
   }
 
   // ── 2. Only handle payment_intent.succeeded ─────────────────
+  if (stripeEvent.type === 'payment_intent.refunded' || stripeEvent.type === 'charge.refunded') {
+    // Caso reembolso futuro seja adicionado ao webhook, marca pedido & cancela comissão
+    try {
+      const obj = stripeEvent.data.object;
+      const piId = obj.payment_intent || obj.id;
+      if (piId) {
+        await db.from('orders')
+          .update({ payment_status: 'refunded', commission_status: 'cancelled' })
+          .eq('stripe_payment_intent', piId);
+      }
+    } catch (e) {
+      console.error('Refund webhook error:', e.message);
+    }
+    return { statusCode: 200, body: JSON.stringify({ received: true }) };
+  }
+
   if (stripeEvent.type !== 'payment_intent.succeeded') {
     return { statusCode: 200, body: JSON.stringify({ received: true }) };
   }
@@ -63,28 +82,45 @@ exports.handler = async (event) => {
       return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
-    // Mark upsell in DB
-    await db.from('orders').update({
-      upsell_themes:  extraThemes,
-      upsell_added:   meta.type === 'upsell',
-      downsell_added: meta.type === 'downsell',
-      generation_status: 'processing'
-    }).eq('id', orderId);
+    try {
+      const { data: existingOrder } = await db
+        .from('orders')
+        .select('total_paid, currency, influencer_id, commission_percent, upsell_added, downsell_added')
+        .eq('id', orderId)
+        .maybeSingle();
 
-    console.log(`Upsell marked for order ${orderId}, themes: ${extraThemes.join(', ')}`);
+      const updateFields = {
+        upsell_themes:     extraThemes,
+        upsell_added:      meta.type === 'upsell',
+        downsell_added:    meta.type === 'downsell',
+        generation_status: 'processing'
+      };
 
-    // Fire-and-forget: kick off async generation for upsell
-    triggerProcessOrder(orderId, 'upsell').catch(e =>
-      console.error('Failed to trigger upsell process-order:', e.message)
-    );
+      // Atualiza total_paid e comissão caso o upsell ainda não tenha sido somado
+      const alreadyMarked = meta.type === 'upsell' ? existingOrder?.upsell_added : existingOrder?.downsell_added;
+      if (existingOrder && !alreadyMarked) {
+        const extraDisplay = toDisplay(Number(paymentIntent.amount || 0), paymentIntent.currency || existingOrder.currency || 'usd');
+        const newTotal = Number((Number(existingOrder.total_paid || 0) + extraDisplay).toFixed(2));
+        updateFields.total_paid = newTotal;
+        if (existingOrder.influencer_id && Number(existingOrder.commission_percent) > 0) {
+          updateFields.commission_amount = calculateCommission(newTotal, existingOrder.commission_percent);
+        }
+      }
+
+      await db.from('orders').update(updateFields).eq('id', orderId);
+      console.log(`Upsell marked for order ${orderId}, themes: ${extraThemes.join(', ')}`);
+
+      triggerProcessOrder(orderId, 'upsell').catch(e =>
+        console.error('Failed to trigger upsell process-order:', e.message)
+      );
+    } catch (e) {
+      console.error('Upsell webhook error:', e.message);
+    }
 
     return { statusCode: 200, body: JSON.stringify({ received: true }) };
   }
 
   // ── MAIN ORDER ────────────────────────────────────────────
-  // IMPORTANTE: Sempre retornar 200 ao Stripe — envolve tudo em try/catch.
-  // Funções síncronas no Netlify têm timeout de 10s.
-  // Retries: 3 tentativas × 1s = máx 3s total (bem abaixo do limite).
   try {
     let order = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -106,18 +142,60 @@ exports.handler = async (event) => {
     }
 
     if (order) {
-      // Update to paid + processing
-      await db.from('orders').update({
+      const piCurrency = (paymentIntent.currency || order.currency || 'usd').toLowerCase();
+      const verifiedTotal = toDisplay(Number(paymentIntent.amount || 0), piCurrency);
+      const updatePayload = {
         payment_status:    'paid',
-        generation_status: 'processing'
-      }).eq('id', order.id);
+        generation_status: 'processing',
+        currency:          piCurrency,
+        total_paid:        verifiedTotal || order.total_paid,
+      };
 
-      // Send immediate confirmation email (non-fatal)
+      if (meta.country && !order.country) updatePayload.country = meta.country;
+      if (meta.discount_amount && !Number(order.discount_amount)) {
+        updatePayload.discount_amount = toDisplay(Number(meta.discount_amount), piCurrency);
+      }
+      if (meta.utm_source && !order.utm_source)     updatePayload.utm_source = meta.utm_source;
+      if (meta.utm_campaign && !order.utm_campaign) updatePayload.utm_campaign = meta.utm_campaign;
+      if (meta.utm_content && !order.utm_content)   updatePayload.utm_content = meta.utm_content;
+
+      // Garantir vínculo de cupom/influencer vindo da metadata do Stripe
+      let influencerIdToCount = order.influencer_id || meta.influencer_id || null;
+      if (influencerIdToCount && (!order.influencer_id || !Number(order.commission_amount))) {
+        const { data: inf } = await db
+          .from('influencers')
+          .select('id, name, coupon_code, commission_percent')
+          .eq('id', influencerIdToCount)
+          .maybeSingle();
+
+        if (inf) {
+          updatePayload.influencer_id      = inf.id;
+          updatePayload.influencer_name    = inf.name;
+          updatePayload.coupon_code        = inf.coupon_code;
+          updatePayload.commission_percent = Number(inf.commission_percent) || 0;
+          updatePayload.commission_amount  = calculateCommission(updatePayload.total_paid, inf.commission_percent);
+        } else {
+          influencerIdToCount = null;
+        }
+      }
+
+      // Atualiza contador de uso do cupom apenas 1 vez por pedido
+      const shouldIncrementCoupon = Boolean(influencerIdToCount && !order.coupon_counted);
+      if (shouldIncrementCoupon) {
+        updatePayload.coupon_counted = true;
+      }
+
+      await db.from('orders').update(updatePayload).eq('id', order.id);
+
+      if (shouldIncrementCoupon) {
+        const { error: rpcErr } = await db.rpc('increment_coupon_uses', { p_influencer_id: influencerIdToCount });
+        if (rpcErr) console.warn('Webhook increment_coupon_uses failed:', rpcErr.message);
+      }
+
       sendConfirmationEmail(order).catch(err =>
         console.error('Confirmation email failed:', err.message)
       );
 
-      // Fire-and-forget: kick off photo generation
       triggerProcessOrder(order.id, 'main').catch(e =>
         console.error('Failed to trigger process-order:', e.message)
       );
@@ -125,22 +203,13 @@ exports.handler = async (event) => {
       console.log(`Order ${order.order_number} marked paid — generation triggered async`);
     }
   } catch (err) {
-    // Nunca deixar um erro impedir o retorno 200 ao Stripe
     console.error('Webhook handler error (returning 200 anyway):', err.message);
   }
 
   return { statusCode: 200, body: JSON.stringify({ received: true }) };
 };
 
-// ============================================================
-// Trigger process-order-background (Netlify Background Function)
-// Background Functions run up to 15 minutes — required for KIE AI polling.
-// The fetch is fire-and-forget: Netlify spins up a separate background
-// function instance; we don't need to await it here.
-// ============================================================
 async function triggerProcessOrder(orderId, type = 'main') {
-  // Background functions são invocadas em /.netlify/functions/<name>-background
-  // Usamos fetch com timeout para garantir que a invocação seja registrada
   const url = `${SITE_URL}/.netlify/functions/process-order-background`;
   try {
     const res = await Promise.race([
@@ -157,9 +226,6 @@ async function triggerProcessOrder(orderId, type = 'main') {
   }
 }
 
-// ============================================================
-// Confirmation email (immediate, before photos are ready)
-// ============================================================
 async function sendConfirmationEmail(order) {
   if (!RESEND_API_KEY) return;
 

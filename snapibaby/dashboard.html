@@ -1,284 +1,1271 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin | SnapiBaby</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --primary: #ff4d6d;
-            --primary-dark: #cc3d57;
-            --sidebar-bg: #1e1e2d;
-            --sidebar-text: #a1a1c2;
-            --bg-color: #f3f6f9;
-            --card-bg: #ffffff;
-            --text-main: #3f4254;
-            --text-muted: #b5b5c3;
-            --success: #1bc5bd;
-            --warning: #ffa800;
-            --danger: #f64e60;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel de Controle | SnapiBaby Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff4d6d;
+      --primary-dark: #e03556;
+      --sidebar-bg: #161822;
+      --sidebar-text: #a5a8be;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --border: #e7eaf0;
+      --text: #1f2433;
+      --muted: #6e758a;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --info: #4f46e5;
+      --info-bg: #eef2ff;
+      --radius: 14px;
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; min-height: 100vh; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-        /* SIDEBAR */
-        .sidebar { width: 260px; background-color: var(--sidebar-bg); display: flex; flex-direction: column; }
-        .sidebar-brand { height: 80px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .sidebar-brand a { color: white; text-decoration: none; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .sidebar-menu { padding: 20px 0; list-style: none; flex-grow: 1; }
-        .sidebar-menu li a { display: flex; align-items: center; padding: 12px 25px; color: var(--sidebar-text); text-decoration: none; font-weight: 500; transition: 0.3s; gap: 15px; }
-        .sidebar-menu li a:hover, .sidebar-menu li.active a { background: #1b1b29; color: var(--primary); border-right: 3px solid var(--primary); }
-        .user-widget { padding: 20px; background: rgba(0,0,0,0.2); text-align: center; }
-        .user-widget img { width: 50px; height: 50px; border-radius: 50%; margin-bottom: 10px; border: 2px solid var(--primary); }
-        .user-widget p { color: white; font-weight: 600; font-size: 0.9rem; }
-        .user-widget span { color: var(--sidebar-text); font-size: 0.8rem; }
+    /* ===== LOGIN ===== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #fff0f4 0%, #f4f6fa 55%);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 60px rgba(22, 24, 34, 0.12);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-logo { font-size: 2.2rem; margin-bottom: 8px; }
+    .login-card h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .login-input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,77,109,0.12); }
+    .login-error { color: var(--danger); font-size: 0.85rem; margin-bottom: 12px; min-height: 18px; font-weight: 600; }
 
-        /* MAIN CONTENT */
-        .main-content { flex-grow: 1; display: flex; flex-direction: column; }
-        .topbar { height: 80px; background: var(--card-bg); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-        .topbar-title { font-size: 1.3rem; font-weight: 600; }
-        
-        .content { padding: 40px; }
+    /* ===== LAYOUT ===== */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.visible { display: flex; }
 
-        /* STATS CARDS */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 40px; }
-        .stat-card { background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid transparent; }
-        .stat-card.revenue { border-color: var(--success); }
-        .stat-card.orders { border-color: var(--primary); }
-        .stat-card.pending { border-color: var(--warning); }
-        .stat-info h3 { font-size: 1rem; color: var(--text-muted); font-weight: 500; margin-bottom: 10px; }
-        .stat-info .value { font-size: 2rem; font-weight: 700; color: var(--text-main); }
-        .stat-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-        .stat-card.revenue .stat-icon { background: rgba(27, 197, 189, 0.1); color: var(--success); }
-        .stat-card.orders .stat-icon { background: rgba(255, 77, 109, 0.1); color: var(--primary); }
-        .stat-card.pending .stat-icon { background: rgba(255, 168, 0, 0.1); color: var(--warning); }
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 24px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .brand span { color: var(--primary); }
+    .nav { list-style: none; padding: 18px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: var(--sidebar-text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: left;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav button.active { background: rgba(255,77,109,0.15); color: #ff8fa3; }
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 6px; }
+    .sidebar-footer a, .sidebar-footer button {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 8px;
+      color: var(--sidebar-text); text-decoration: none;
+      background: transparent; border: none; font-size: 0.86rem; font-weight: 500; cursor: pointer;
+    }
+    .sidebar-footer a:hover, .sidebar-footer button:hover { background: rgba(255,255,255,0.06); color: white; }
 
-        /* RECENT ORDERS TABLE */
-        .card { background: var(--card-bg); border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); padding: 30px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .card-header h2 { font-size: 1.3rem; font-weight: 600; }
-        .btn-filter { background: var(--bg-color); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 500; color: var(--text-main); cursor: pointer; transition: 0.3s; }
-        .btn-filter:hover { background: #e4e6ef; }
-        
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; padding: 15px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid #ebedf3; text-transform: uppercase; font-size: 0.85rem; }
-        td { padding: 15px; border-bottom: 1px solid #ebedf3; vertical-align: middle; }
-        
-        .client-info { display: flex; align-items: center; gap: 15px; }
-        .client-avatar { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; border: 1px solid #eee; }
-        .client-details strong { display: block; color: var(--text-main); font-weight: 600; margin-bottom: 4px; }
-        .client-details span { color: var(--text-muted); font-size: 0.85rem; }
-        
-        .themes-list span { display: inline-block; background: #f3f6f9; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 500; margin: 2px; border: 1px solid #e4e6ef; }
-        
-        .status-badge { padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
-        .status-pending { background: rgba(255, 168, 0, 0.1); color: var(--warning); }
-        .status-processing { background: rgba(137, 80, 252, 0.1); color: #8950fc; }
-        .status-delivered { background: rgba(27, 197, 189, 0.1); color: var(--success); }
-        
-        .action-btns { display: flex; gap: 10px; }
-        .btn-action { width: 35px; height: 35px; border-radius: 8px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
-        .btn-upload { background: rgba(255, 77, 109, 0.1); color: var(--primary); }
-        .btn-upload:hover { background: var(--primary); color: white; }
-        .btn-download { background: rgba(137, 80, 252, 0.1); color: #8950fc; }
-        .btn-download:hover { background: #8950fc; color: white; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 74px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { font-size: 1.25rem; font-weight: 800; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
-        /* MODAL DE ENTREGA */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000; }
-        .modal { background: white; width: 600px; border-radius: 12px; padding: 40px; position: relative; }
-        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; border: none; background: none; color: #999; }
-        .modal-title { font-size: 1.4rem; margin-bottom: 10px; }
-        .modal-desc { color: var(--text-muted); margin-bottom: 30px; }
-        .upload-box { border: 2px dashed #cfd8dc; padding: 40px; text-align: center; border-radius: 12px; background: #fafbfc; cursor: pointer; transition: 0.3s; margin-bottom: 20px; }
-        .upload-box:hover { border-color: var(--primary); background: #fff0f3; }
-        .btn-submit { width: 100%; background: var(--primary); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
-        .btn-submit:hover { background: var(--primary-dark); }
-        
-    </style>
+    .content { padding: 28px 32px; max-width: 1400px; width: 100%; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.18s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #f1f3f9; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e6e9f2; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: var(--danger); color: white; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 13px; font-size: 0.96rem; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .stat-card.accent-pink { border-top: 4px solid var(--primary); }
+    .stat-card.accent-green { border-top: 4px solid var(--success); }
+    .stat-card.accent-amber { border-top: 4px solid var(--warning); }
+    .stat-card.accent-indigo { border-top: 4px solid var(--info); }
+
+    /* ===== CARD & TABLE ===== */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background: #f9fafc;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 13px 16px; border-bottom: 1px solid #f1f3f7; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fcfcfe; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--success-bg); color: #047857; }
+    .badge-amber { background: var(--warning-bg); color: #b45309; }
+    .badge-red { background: var(--danger-bg); color: #b91c1c; }
+    .badge-indigo { background: var(--info-bg); color: #4338ca; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .code-pill {
+      display: inline-block;
+      background: #1e293b;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== FILTERS ===== */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 16px 22px;
+      background: #fafbfe;
+      border-bottom: 1px solid var(--border);
+    }
+    .filters input, .filters select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+    .filters input:focus, .filters select:focus { border-color: var(--primary); }
+
+    /* ===== PANELS ===== */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.22);
+    }
+    .modal h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .modal .modal-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: none; background: #f1f5f9; color: var(--text);
+      font-size: 1.1rem; cursor: pointer;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: #374151; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 0.9rem; outline: none; background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #161822;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 2000;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 0.92rem; }
+    .actions-row { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    @media (max-width: 900px) {
+      .app-shell.visible { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .nav { flex-direction: row; overflow-x: auto; padding: 10px 12px; }
+      .nav button { width: auto; white-space: nowrap; }
+      .sidebar-footer { flex-direction: row; justify-content: space-between; }
+      .content { padding: 18px 16px; }
+      .topbar { padding: 14px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- BARRA LATERAL -->
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <a href="#">🍼 Snapi<span>Admin</span></a>
-        </div>
-        
-        <div class="user-widget">
-            <img src="https://ui-avatars.com/api/?name=Admin+SnapiBaby&background=ff4d6d&color=fff" alt="Admin Avatar">
-            <p>Admin Master</p>
-            <span>Online</span>
-        </div>
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div class="login-screen" id="loginScreen">
+    <form class="login-card" onsubmit="handleLogin(event)">
+      <div class="login-logo">🍼</div>
+      <h1>SnapiBaby Admin</h1>
+      <p>Painel de controle de cupons, mães influencers e vendas</p>
+      <input type="password" id="loginPassword" class="login-input" placeholder="Senha do administrador" required autocomplete="current-password">
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Entrar no Painel</button>
+    </form>
+  </div>
 
-        <ul class="sidebar-menu">
-            <li class="active"><a href="#">📊 Painel Geral</a></li>
-            <li><a href="#">📦 Pedidos (2)</a></li>
-            <li><a href="#">💰 Financeiro</a></li>
-            <li><a href="#">🖼️ Banco de Temas</a></li>
-            <li><a href="#">⚙️ Configurações</a></li>
-            <li style="margin-top: auto;"><a href="index.html" style="color:var(--danger)">🚪 Sair (Ver Site)</a></li>
-        </ul>
+  <!-- ===== MAIN APP ===== -->
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar">
+      <div class="brand">🍼 Snapi<span>Admin</span></div>
+      <ul class="nav">
+        <li><button type="button" class="active" data-tab="overview" onclick="switchTab('overview')">📊 Visão Geral</button></li>
+        <li><button type="button" data-tab="influencers" onclick="switchTab('influencers')">👩‍👧 Influencers &amp; Cupons</button></li>
+        <li><button type="button" data-tab="orders" onclick="switchTab('orders')">🛒 Vendas &amp; Origem</button></li>
+        <li><button type="button" data-tab="payouts" onclick="switchTab('payouts')">💸 Pagamentos</button></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank">🌐 Ver Site</a>
+        <button type="button" onclick="logout()">🚪 Sair</button>
+      </div>
     </aside>
 
-    <!-- CONTEUDO PRINCIPAL -->
-    <main class="main-content">
-        <header class="topbar">
-            <div class="topbar-title">Visão Geral do Negócio</div>
-            <div>
-                <button class="btn-filter" style="background:var(--primary); color:white;">Nova Campanha Ads</button>
-            </div>
-        </header>
-
-        <section class="content">
-            
-        <!-- ESTATISTICAS -->
-            <div class="stats-grid">
-                <div class="stat-card revenue">
-                    <div class="stat-info">
-                        <h3>Faturamento Hoje</h3>
-                        <div class="value">R$ 2.598,00</div>
-                    </div>
-                    <div class="stat-icon">📈</div>
-                </div>
-                <div class="stat-card orders">
-                    <div class="stat-info">
-                        <h3>Gerados pela IA (Auto)</h3>
-                        <div class="value">20</div>
-                    </div>
-                    <div class="stat-icon">🤖</div>
-                </div>
-                <div class="stat-card pending">
-                    <div class="stat-info">
-                        <h3>Créditos da API Restantes</h3>
-                        <div class="value" style="color: var(--primary);">1.450</div>
-                    </div>
-                    <div class="stat-icon" style="background: rgba(255, 77, 109, 0.1); color: var(--primary);">🪙</div>
-                </div>
-            </div>
-
-            <!-- TABELA DE PEDIDOS (AUTO-GERAÇÃO) -->
-            <div class="card">
-                <div class="card-header">
-                    <h2>Fila de Automação (Servidor)</h2>
-                    <span style="background: var(--success); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">⚡ API ONLINE</span>
-                </div>
-                
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Cliente / Bebê</th>
-                            <th>Pacote Pago</th>
-                            <th>Temas Selecionados</th>
-                            <th>Status da API (IA)</th>
-                            <th>Qualidade / Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- PEDIDO 1 (PROCESSANDO API) -->
-                        <tr>
-                            <td>
-                                <div class="client-info">
-                                    <img src="https://picsum.photos/seed/baby1/100/100" alt="Foto Original" class="client-avatar">
-                                    <div class="client-details">
-                                        <strong>Alice (Mãe: Rafaela)</strong>
-                                        <span>Há 2 minutos • Webhook Rápido</span>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><strong style="color:var(--success)">20 Fotos (R$ 129,90)</strong></td>
-                            <td>
-                                <div class="themes-list">
-                                    <span>Fada Mágica</span>
-                                    <span>Princesa</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="status-badge" style="background:#e1f5fe; color:#0288d1;">⚙️ Gerando no Servidor (65%)</span>
-                                <div style="width: 100%; background: #eee; height: 4px; border-radius: 2px; margin-top: 8px;">
-                                    <div style="width: 65%; background: #0288d1; height: 100%; border-radius: 2px;"></div>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="action-btns">
-                                    <button class="btn-action btn-download" title="Baixar Selfie Original" style="background: rgba(137, 80, 252, 0.1); color: #8950fc; width: 35px; height: 35px; border-radius: 8px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;">⬇️</button>
-                                    <button class="btn-action btn-upload" title="Fazer Upload das 20 Fotos Prontas" style="background: rgba(255, 77, 109, 0.1); color: var(--primary); width: 35px; height: 35px; border-radius: 8px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="openModal('Alice')">📤</button>
-                                </div>
-                            </td>
-                        </tr>
-                        
-                        <!-- PEDIDO 2 (ENTREGUE AUTOMATICAMENTE) -->
-                        <tr>
-                            <td>
-                                <div class="client-info">
-                                    <img src="https://picsum.photos/seed/baby2/100/100" alt="Foto Original" class="client-avatar">
-                                    <div class="client-details">
-                                        <strong>Miguel (Mãe: Fernanda)</strong>
-                                        <span>Há 2 horas • Hotmart Venda</span>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><strong style="color:var(--success)">10 Fotos (R$ 79,90)</strong></td>
-                            <td>
-                                <div class="themes-list">
-                                    <span>Astronauta</span>
-                                    <span>Dinossauro</span>
-                                </div>
-                            </td>
-                            <td><span class="status-badge status-delivered">✅ Entregue Auto. (Email/Zap)</span></td>
-                            <td>
-                                <div class="action-btns">
-                                    <button class="btn-action" style="background: rgba(27, 197, 189, 0.1); color: var(--success); width: auto; padding: 0 10px;" title="Ver as fotos geradas pela API" onclick="viewPhotos('Miguel')">👁️ Ver 10 Fotos</button>
-                                    <button class="btn-action btn-download" title="Re-gerar na API se o cliente não gostou" style="background: rgba(255,168,0,0.1); color: var(--warning);">🔄</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-    </main>
-
-    <!-- MODAL DE UPLOAD DE ENTREGAVEIS -->
-    <div class="modal-overlay" id="uploadModal">
-        <div class="modal">
-            <button class="close-btn" onclick="closeModal()">×</button>
-            <h2 class="modal-title">Entregar Fotos Mágicas 🎁</h2>
-            <p class="modal-desc">Faça o upload do pacote de imagens geradas para o bebê <strong id="modalBabyName" style="color:var(--primary)"></strong>. A mãe será notificada automaticamente de que as fotos estão prontas!</p>
-            
-            <div class="upload-box" onclick="alert('Isso abriria as pastas do seu computador para você selecionar as 20 fotos')">
-                <div style="font-size: 3rem; margin-bottom: 10px;">📁</div>
-                <h3>Arraste a pasta com as fotos finais até aqui</h3>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">ou clique para buscar no computador</p>
-            </div>
-
-            <button class="btn-submit" onclick="confirmUpload()">Finalizar Pedido e Enviar para Cliente</button>
+    <main class="main">
+      <header class="topbar">
+        <h2 id="pageTitle">Visão Geral</h2>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary" onclick="refreshAll()">🔄 Atualizar</button>
+          <button type="button" class="btn btn-primary" onclick="openInfluencerModal()">+ Nova Mãe / Cupom</button>
         </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ===== TAB: OVERVIEW ===== -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="stats-grid" id="overviewStats"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🏆 Ranking de Mães / Influencers</h3>
+              <span class="muted">Ordenado por pedidos pagos</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mãe / Influencer</th>
+                    <th>Cupom</th>
+                    <th>Plataforma</th>
+                    <th>Vendas Pagas</th>
+                    <th>Receita Gerada</th>
+                    <th>Comissão Pendente</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🕒 Últimas Vendas</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('orders')">Ver todas →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Origem / Mãe</th>
+                    <th>Cupom</th>
+                    <th>Total Pago</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB: INFLUENCERS ===== -->
+        <section class="tab-panel" id="tab-influencers">
+          <div class="card">
+            <div class="card-header">
+              <h3>👩‍👧 Mães TikTokers &amp; Influencers</h3>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openInfluencerModal()">+ Cadastrar Cupom</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Influencer</th>
+                    <th>Cupom</th>
+                    <th>Desconto</th>
+                    <th>Comissão</th>
+                    <th>Usos / Limite</th>
+                    <th>Receita</th>
+                    <th>Com. Pendente</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="influencersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB: ORDERS ===== -->
+        <section class="tab-panel" id="tab-orders">
+          <div class="stats-grid" id="ordersStats"></div>
+          <div class="card">
+            <div class="card-header">
+              <h3>🛒 Controle de Vendas &amp; Origem</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportOrdersCsv()">⬇️ Exportar CSV</button>
+            </div>
+            <div class="filters">
+              <input type="text" id="filterSearch" placeholder="Buscar cliente, email, pedido, cupom..." oninput="debounceLoadOrders()" style="min-width:230px;">
+              <select id="filterInfluencer" onchange="loadOrders()">
+                <option value="">Todas as origens</option>
+                <option value="organic">Orgânico / Sem cupom</option>
+              </select>
+              <select id="filterPayment" onchange="loadOrders()">
+                <option value="">Todos pagamentos</option>
+                <option value="paid">Pago</option>
+                <option value="pending">Pendente</option>
+                <option value="refunded">Reembolsado</option>
+                <option value="failed">Falhou</option>
+              </select>
+              <select id="filterCommission" onchange="loadOrders()">
+                <option value="">Todas comissões</option>
+                <option value="pending">Pendente</option>
+                <option value="paid">Paga</option>
+                <option value="cancelled">Cancelada</option>
+              </select>
+              <input type="date" id="filterFrom" onchange="loadOrders()" title="Data inicial">
+              <input type="date" id="filterTo" onchange="loadOrders()" title="Data final">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data / Pedido</th>
+                    <th>Cliente</th>
+                    <th>Plano</th>
+                    <th>Origem (Mãe)</th>
+                    <th>Cupom</th>
+                    <th>Desconto</th>
+                    <th>Total Pago</th>
+                    <th>Comissão</th>
+                    <th>Pagamento</th>
+                    <th>Status Comissão</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB: PAYOUTS ===== -->
+        <section class="tab-panel" id="tab-payouts">
+          <div class="card">
+            <div class="card-header">
+              <h3>💸 Histórico de Pagamentos de Comissão</h3>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openPayoutModal()">+ Registrar Pagamento</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Mãe / Influencer</th>
+                    <th>Cupom</th>
+                    <th>Valor Pago</th>
+                    <th>Método</th>
+                    <th>Comprovante / Ref</th>
+                    <th>Notas</th>
+                  </tr>
+                </thead>
+                <tbody id="payoutsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== MODAL: CREATE / EDIT INFLUENCER ===== -->
+  <div class="modal-overlay" id="influencerModal">
+    <div class="modal">
+      <button type="button" class="modal-close" onclick="closeModal('influencerModal')">×</button>
+      <h3 id="infModalTitle">Nova Mãe / Cupom</h3>
+      <p class="modal-sub">Crie um cupom exclusivo e envie o link pronto para a influencer divulgar.</p>
+      <form onsubmit="saveInfluencer(event)">
+        <input type="hidden" id="infId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome completo *</label>
+            <input type="text" id="infName" placeholder="Ex: Maria Silva" required>
+          </div>
+          <div class="form-group">
+            <label>@ Handle (rede social)</label>
+            <input type="text" id="infHandle" placeholder="Ex: @mariasilvamae">
+          </div>
+          <div class="form-group">
+            <label>Plataforma *</label>
+            <select id="infPlatform">
+              <option value="tiktok">TikTok</option>
+              <option value="instagram">Instagram</option>
+              <option value="youtube">YouTube</option>
+              <option value="other">Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Código do cupom *</label>
+            <input type="text" id="infCoupon" placeholder="Ex: MARIA15" required style="text-transform:uppercase;font-weight:700;">
+          </div>
+          <div class="form-group full">
+            <label>Desconto para seguidoras</label>
+            <div style="padding:10px 12px;border-radius:9px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#047857;font-size:0.88rem;font-weight:700;">
+              🎟️ 10% OFF fixo para todas as influencers
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Comissão da mãe (%) *</label>
+            <input type="number" id="infCommission" step="0.5" min="0" max="100" value="20" required>
+          </div>
+          <div class="form-group">
+            <label>Limite de usos (opcional)</label>
+            <input type="number" id="infMaxUses" min="1" placeholder="Ilimitado">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="infEmail" placeholder="maria@email.com">
+          </div>
+          <div class="form-group">
+            <label>WhatsApp / Chave Pix / PayPal</label>
+            <input type="text" id="infContact" placeholder="+55 11... ou chave Pix">
+          </div>
+          <div class="form-group full">
+            <label>Data de expiração (opcional)</label>
+            <input type="date" id="infExpires">
+          </div>
+          <div class="form-group full">
+            <label>Notas internas</label>
+            <textarea id="infNotes" rows="2" placeholder="Acordo de 3 vídeos no TikTok, etc."></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('influencerModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="saveInfBtn">Salvar Cupom</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <script>
-        function openModal(name) {
-            document.getElementById('modalBabyName').innerText = name;
-            document.getElementById('uploadModal').style.display = 'flex';
-        }
+  <!-- ===== MODAL: RECORD PAYOUT ===== -->
+  <div class="modal-overlay" id="payoutModal">
+    <div class="modal">
+      <button type="button" class="modal-close" onclick="closeModal('payoutModal')">×</button>
+      <h3>Registrar Pagamento de Comissão</h3>
+      <p class="modal-sub">Salve o comprovante e marque automaticamente as vendas pendentes dessa moeda como pagas.</p>
+      <form onsubmit="savePayout(event)">
+        <div class="form-group">
+          <label>Mãe / Influencer *</label>
+          <select id="payInfluencer" required></select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Valor pago *</label>
+            <input type="number" id="payAmount" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Moeda *</label>
+            <select id="payCurrency">
+              <option value="usd">USD ($)</option>
+              <option value="brl">BRL (R$)</option>
+              <option value="eur">EUR (€)</option>
+              <option value="gbp">GBP (£)</option>
+              <option value="cad">CAD (CA$)</option>
+              <option value="aud">AUD (A$)</option>
+              <option value="mxn">MXN ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Método</label>
+            <select id="payMethod">
+              <option value="pix">Pix</option>
+              <option value="paypal">PayPal</option>
+              <option value="wise">Wise</option>
+              <option value="bank">Transferência</option>
+              <option value="other">Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ref / Comprovante</label>
+            <input type="text" id="payReference" placeholder="ID da transação">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notas</label>
+          <textarea id="payNotes" rows="2" placeholder="Observações opcionais"></textarea>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="payMarkOrders" checked>
+          Marcar pedidos pendentes dessa mãe (na moeda escolhida) como <strong>comissão paga</strong>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('payoutModal')">Cancelar</button>
+          <button type="submit" class="btn btn-success" id="savePayBtn">Confirmar Pagamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        function closeModal() {
-            document.getElementById('uploadModal').style.display = 'none';
-        }
+  <div class="toast" id="toast"></div>
 
-        function confirmUpload() {
-            alert('Sucesso! As fotos foram entregues na galeria da cliente e o disparo de notificação no WhatsApp foi feito.');
-            closeModal();
-        }
+  <script>
+    const TOKEN_KEY = 'snapi_admin_token';
+    const SITE_ORIGIN = window.location.origin;
 
-        function viewPhotos(name) {
-            alert(`Abrindo galeria automática gerada para ${name}...`);
+    const CURRENCY_SYMBOLS = {
+      usd: '$', brl: 'R$', eur: '€', gbp: '£', cad: 'CA$', aud: 'A$',
+      nzd: 'NZ$', chf: 'CHF ', mxn: 'MX$', jpy: '¥', krw: '₩', inr: '₹',
+      pln: 'zł', nok: 'kr', dkk: 'kr', sek: 'kr', sgd: 'S$', ils: '₪',
+    };
+
+    const PLATFORM_LABELS = {
+      tiktok: 'TikTok',
+      instagram: 'Instagram',
+      youtube: 'YouTube',
+      other: 'Outro',
+    };
+
+    let state = {
+      influencers: [],
+      orders: [],
+      ordersSummary: null,
+      payouts: [],
+    };
+    let searchTimer = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function fmtMoney(amount, currency = 'usd') {
+      const cur = (currency || 'usd').toLowerCase();
+      const sym = CURRENCY_SYMBOLS[cur] || (cur.toUpperCase() + ' ');
+      const val = Number(amount) || 0;
+      if (['jpy', 'krw', 'vnd', 'clp'].includes(cur)) {
+        return `${sym}${Math.round(val).toLocaleString('pt-BR')}`;
+      }
+      return `${sym}${val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fmtCurrencyMap(map) {
+      const entries = Object.entries(map || {}).filter(([, v]) => Number(v) > 0);
+      if (!entries.length) return '$0,00';
+      return entries.map(([c, v]) => fmtMoney(v, c)).join(' · ');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function getToken() {
+      return sessionStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`,
+          ...(options.headers || {}),
+        },
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        showLogin('Sessão expirada. Faça login novamente.');
+        throw new Error('Unauthorized');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Erro HTTP ${res.status}`);
+      return data;
+    }
+
+    function showLogin(errMsg = '') {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('appShell').classList.remove('visible');
+      document.getElementById('loginError').textContent = errMsg;
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').classList.add('visible');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const pwd = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      try {
+        const res = await fetch('/.netlify/functions/admin-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          errEl.textContent = data.error || 'Senha incorreta.';
+          return;
         }
-    </script>
+        sessionStorage.setItem(TOKEN_KEY, data.token);
+        document.getElementById('loginPassword').value = '';
+        showApp();
+        await refreshAll();
+      } catch (err) {
+        errEl.textContent = 'Erro de conexão ao validar login.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    }
+
+    function switchTab(tab) {
+      const titles = {
+        overview: 'Visão Geral',
+        influencers: 'Influencers & Cupons',
+        orders: 'Vendas & Origem',
+        payouts: 'Pagamentos de Comissão',
+      };
+      document.getElementById('pageTitle').textContent = titles[tab] || 'Painel';
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function shareLink(code) {
+      return `${SITE_ORIGIN}/?ref=${encodeURIComponent(code)}`;
+    }
+
+    async function copyText(text, label = 'Link copiado!') {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(label);
+      } catch {
+        prompt('Copie o link abaixo:', text);
+      }
+    }
+
+    async function refreshAll() {
+      try {
+        await Promise.all([loadInfluencers(), loadOrders(), loadPayouts()]);
+        renderOverview();
+      } catch (err) {
+        if (err.message !== 'Unauthorized') toast('Erro: ' + err.message);
+      }
+    }
+
+    async function loadInfluencers() {
+      const data = await apiFetch('/.netlify/functions/admin-influencers');
+      state.influencers = data.influencers || [];
+      renderInfluencers();
+      populateInfluencerSelects();
+    }
+
+    function debounceLoadOrders() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadOrders, 250);
+    }
+
+    async function loadOrders() {
+      const params = new URLSearchParams();
+      const q = document.getElementById('filterSearch')?.value.trim();
+      const inf = document.getElementById('filterInfluencer')?.value;
+      const pay = document.getElementById('filterPayment')?.value;
+      const com = document.getElementById('filterCommission')?.value;
+      const from = document.getElementById('filterFrom')?.value;
+      const to = document.getElementById('filterTo')?.value;
+
+      if (q) params.set('search', q);
+      if (inf) params.set('influencer_id', inf);
+      if (pay) params.set('payment_status', pay);
+      if (com) params.set('commission_status', com);
+      if (from) params.set('date_from', from);
+      if (to) params.set('date_to', to);
+
+      const data = await apiFetch(`/.netlify/functions/admin-orders?${params.toString()}`);
+      state.orders = data.orders || [];
+      state.ordersSummary = data.summary || {};
+      renderOrders();
+      renderOverview();
+    }
+
+    async function loadPayouts() {
+      const data = await apiFetch('/.netlify/functions/admin-payouts');
+      state.payouts = data.payouts || [];
+      renderPayouts();
+    }
+
+    function populateInfluencerSelects() {
+      const filterSel = document.getElementById('filterInfluencer');
+      const currentFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="">Todas as origens</option><option value="organic">Orgânico / Sem cupom</option>`
+        + state.influencers.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${esc(i.coupon_code)})</option>`).join('');
+      filterSel.value = currentFilter;
+
+      const paySel = document.getElementById('payInfluencer');
+      const currentPay = paySel.value;
+      paySel.innerHTML = state.influencers.map(i => `<option value="${esc(i.id)}">${esc(i.name)} — ${esc(i.coupon_code)}</option>`).join('');
+      if (currentPay) paySel.value = currentPay;
+    }
+
+    function renderOverview() {
+      const s = state.ordersSummary || {};
+      const totalPaid = s.paid_orders || 0;
+      const fromInf = s.influencer_paid_orders || 0;
+      const pctInf = totalPaid > 0 ? Math.round((fromInf / totalPaid) * 100) : 0;
+
+      document.getElementById('overviewStats').innerHTML = `
+        <div class="stat-card accent-green">
+          <div class="stat-label">Faturamento Pago</div>
+          <div class="stat-value">${esc(fmtCurrencyMap(s.revenue_by_currency))}</div>
+          <div class="stat-sub">${totalPaid} venda(s) confirmada(s)</div>
+        </div>
+        <div class="stat-card accent-pink">
+          <div class="stat-label">Vendas via Influencers</div>
+          <div class="stat-value">${fromInf} <span style="font-size:0.95rem;color:var(--muted);">(${pctInf}%)</span></div>
+          <div class="stat-sub">${esc(fmtCurrencyMap(s.influencer_revenue_by_currency))}</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-label">Comissões Pendentes</div>
+          <div class="stat-value">${esc(fmtCurrencyMap(s.commission_pending_by_currency))}</div>
+          <div class="stat-sub">A pagar às mães</div>
+        </div>
+        <div class="stat-card accent-indigo">
+          <div class="stat-label">Comissões Pagas</div>
+          <div class="stat-value">${esc(fmtCurrencyMap(s.commission_paid_by_currency))}</div>
+          <div class="stat-sub">${state.influencers.filter(i => i.active).length} cupom(ns) ativo(s)</div>
+        </div>
+      `;
+
+      // Ranking
+      const ranked = [...state.influencers].sort((a, b) => (b.stats?.paid_orders || 0) - (a.stats?.paid_orders || 0));
+      const rankBody = document.getElementById('rankingBody');
+      if (!ranked.length) {
+        rankBody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhuma mãe/influencer cadastrada ainda. Clique em <strong>+ Nova Mãe / Cupom</strong> para começar!</td></tr>`;
+      } else {
+        rankBody.innerHTML = ranked.slice(0, 10).map(inf => `
+          <tr>
+            <td><strong>${esc(inf.name)}</strong><div class="muted">${esc(inf.handle || '—')}</div></td>
+            <td><span class="code-pill">${esc(inf.coupon_code)}</span></td>
+            <td><span class="badge badge-indigo">${esc(PLATFORM_LABELS[inf.platform] || inf.platform)}</span></td>
+            <td><strong>${inf.stats?.paid_orders || 0}</strong></td>
+            <td>${esc(fmtCurrencyMap(inf.stats?.revenue_by_currency))}</td>
+            <td style="color:var(--warning);font-weight:700;">${esc(fmtCurrencyMap(inf.stats?.commission_pending_by_currency))}</td>
+            <td><button type="button" class="btn btn-secondary btn-sm" onclick="copyText('${esc(shareLink(inf.coupon_code))}', 'Link de ${esc(inf.coupon_code)} copiado!')">📋 Copiar Link</button></td>
+          </tr>
+        `).join('');
+      }
+
+      // Recent Orders
+      const recentBody = document.getElementById('recentOrdersBody');
+      const recent = state.orders.slice(0, 8);
+      if (!recent.length) {
+        recentBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum pedido encontrado ainda.</td></tr>`;
+      } else {
+        recentBody.innerHTML = recent.map(o => `
+          <tr>
+            <td><strong>${esc(o.order_number || o.id.slice(0,8))}</strong><div class="muted">${fmtDate(o.created_at)}</div></td>
+            <td>${esc(o.customer_name || '—')}<div class="muted">${esc(o.customer_email || '')}</div></td>
+            <td>${o.influencer_name ? `<strong>${esc(o.influencer_name)}</strong>` : '<span class="muted">Orgânico / Direto</span>'}</td>
+            <td>${o.coupon_code ? `<span class="code-pill">${esc(o.coupon_code)}</span>` : '—'}</td>
+            <td><strong>${esc(fmtMoney(o.total_paid, o.currency))}</strong></td>
+            <td>${renderPaymentBadge(o.payment_status)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderInfluencers() {
+      const tbody = document.getElementById('influencersBody');
+      if (!state.influencers.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Nenhum cupom cadastrado ainda. Clique em <strong>+ Cadastrar Cupom</strong>.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.influencers.map(inf => {
+        const discountLabel = '10% OFF';
+        const usesLabel = inf.max_uses ? `${inf.uses_count || 0} / ${inf.max_uses}` : `${inf.uses_count || 0} / ∞`;
+        return `
+          <tr>
+            <td>
+              <strong>${esc(inf.name)}</strong>
+              <div class="muted">${esc(inf.handle || '')} · ${esc(PLATFORM_LABELS[inf.platform] || inf.platform)}</div>
+              ${inf.whatsapp_or_phone ? `<div class="muted">${esc(inf.whatsapp_or_phone)}</div>` : ''}
+            </td>
+            <td><span class="code-pill">${esc(inf.coupon_code)}</span></td>
+            <td><strong>${esc(discountLabel)}</strong></td>
+            <td>${Number(inf.commission_percent)}%</td>
+            <td>${esc(usesLabel)}</td>
+            <td>${esc(fmtCurrencyMap(inf.stats?.revenue_by_currency))}<div class="muted">${inf.stats?.paid_orders || 0} venda(s)</div></td>
+            <td style="font-weight:700;color:var(--warning);">${esc(fmtCurrencyMap(inf.stats?.commission_pending_by_currency))}</td>
+            <td>${inf.active ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-gray">Pausado</span>'}</td>
+            <td>
+              <div class="actions-row">
+                <button type="button" class="btn btn-secondary btn-sm" title="Copiar link" onclick="copyText('${esc(shareLink(inf.coupon_code))}', 'Link copiado!')">🔗</button>
+                <button type="button" class="btn btn-success btn-sm" title="Registrar pagamento" onclick="openPayoutModal('${esc(inf.id)}')">💸</button>
+                <button type="button" class="btn btn-secondary btn-sm" title="Editar" onclick="openInfluencerModal('${esc(inf.id)}')">✏️</button>
+                <button type="button" class="btn btn-secondary btn-sm" title="${inf.active ? 'Pausar' : 'Ativar'}" onclick="toggleInfluencerActive('${esc(inf.id)}', ${!inf.active})">${inf.active ? '⏸️' : '▶️'}</button>
+                <button type="button" class="btn btn-danger btn-sm" title="Excluir" onclick="deleteInfluencer('${esc(inf.id)}', '${esc(inf.coupon_code)}')">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPaymentBadge(status) {
+      if (status === 'paid') return '<span class="badge badge-green">✅ Pago</span>';
+      if (status === 'pending') return '<span class="badge badge-amber">⏳ Pendente</span>';
+      if (status === 'refunded') return '<span class="badge badge-red">↩️ Reembolsado</span>';
+      return '<span class="badge badge-red">Falhou</span>';
+    }
+
+    function renderOrders() {
+      const s = state.ordersSummary || {};
+      document.getElementById('ordersStats').innerHTML = `
+        <div class="stat-card accent-green"><div class="stat-label">Receita Filtrada</div><div class="stat-value">${esc(fmtCurrencyMap(s.revenue_by_currency))}</div><div class="stat-sub">${s.paid_orders || 0} pago(s)</div></div>
+        <div class="stat-card accent-pink"><div class="stat-label">Via Influencers</div><div class="stat-value">${s.influencer_paid_orders || 0}</div><div class="stat-sub">${esc(fmtCurrencyMap(s.influencer_revenue_by_currency))}</div></div>
+        <div class="stat-card accent-indigo"><div class="stat-label">Descontos Dados</div><div class="stat-value">${esc(fmtCurrencyMap(s.discount_by_currency))}</div><div class="stat-sub">Em vendas pagas</div></div>
+        <div class="stat-card accent-amber"><div class="stat-label">Comissão Pendente</div><div class="stat-value">${esc(fmtCurrencyMap(s.commission_pending_by_currency))}</div><div class="stat-sub">Filtro atual</div></div>
+      `;
+
+      const tbody = document.getElementById('ordersBody');
+      if (!state.orders.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Nenhuma venda encontrada com os filtros selecionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.orders.map(o => `
+        <tr>
+          <td><strong>${esc(o.order_number || o.id.slice(0,8))}</strong><div class="muted">${fmtDate(o.created_at)}</div></td>
+          <td><strong>${esc(o.customer_name || '—')}</strong><div class="muted">${esc(o.customer_email || '')}</div></td>
+          <td><span class="badge badge-gray">${esc(o.plan)}</span>${o.bump_added ? ' <span class="badge badge-indigo">+Bump</span>' : ''}${o.upsell_added ? ' <span class="badge badge-indigo">+Upsell</span>' : ''}</td>
+          <td>${o.influencer_name ? `<strong>${esc(o.influencer_name)}</strong>` : '<span class="muted">Orgânico</span>'}${o.utm_source ? `<div class="muted">utm: ${esc(o.utm_source)}</div>` : ''}</td>
+          <td>${o.coupon_code ? `<span class="code-pill">${esc(o.coupon_code)}</span>` : '—'}</td>
+          <td>${Number(o.discount_amount) > 0 ? '-' + esc(fmtMoney(o.discount_amount, o.currency)) : '—'}</td>
+          <td><strong>${esc(fmtMoney(o.total_paid, o.currency))}</strong><div class="muted">${esc((o.country || '').toUpperCase())}</div></td>
+          <td>${o.influencer_id ? `<strong>${esc(fmtMoney(o.commission_amount, o.currency))}</strong><div class="muted">${Number(o.commission_percent || 0)}%</div>` : '—'}</td>
+          <td>${renderPaymentBadge(o.payment_status)}</td>
+          <td>
+            ${o.influencer_id ? `
+              <select style="padding:5px 8px;border-radius:7px;border:1px solid var(--border);font-size:0.78rem;font-weight:600;" onchange="updateOrderCommission('${esc(o.id)}', this.value)">
+                <option value="pending" ${o.commission_status === 'pending' ? 'selected' : ''}>⏳ Pendente</option>
+                <option value="paid" ${o.commission_status === 'paid' ? 'selected' : ''}>✅ Paga</option>
+                <option value="cancelled" ${o.commission_status === 'cancelled' ? 'selected' : ''}>✖️ Cancelada</option>
+              </select>
+            ` : '<span class="muted">—</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPayouts() {
+      const tbody = document.getElementById('payoutsBody');
+      if (!state.payouts.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum pagamento de comissão registrado ainda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.payouts.map(p => `
+        <tr>
+          <td>${fmtDate(p.paid_at)}</td>
+          <td><strong>${esc(p.influencers?.name || '—')}</strong><div class="muted">${esc(p.influencers?.handle || '')}</div></td>
+          <td>${p.influencers?.coupon_code ? `<span class="code-pill">${esc(p.influencers.coupon_code)}</span>` : '—'}</td>
+          <td><strong style="color:var(--success);">${esc(fmtMoney(p.amount, p.currency))}</strong></td>
+          <td><span class="badge badge-indigo">${esc((p.method || '').toUpperCase())}</span></td>
+          <td>${esc(p.reference || '—')}</td>
+          <td>${esc(p.notes || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openInfluencerModal(id = '') {
+      const inf = id ? state.influencers.find(i => i.id === id) : null;
+      document.getElementById('infModalTitle').textContent = inf ? `Editar Cupom — ${inf.coupon_code}` : 'Nova Mãe / Cupom';
+      document.getElementById('infId').value = inf?.id || '';
+      document.getElementById('infName').value = inf?.name || '';
+      document.getElementById('infHandle').value = inf?.handle || '';
+      document.getElementById('infPlatform').value = inf?.platform || 'tiktok';
+      document.getElementById('infCoupon').value = inf?.coupon_code || '';
+      document.getElementById('infCommission').value = inf?.commission_percent ?? 20;
+      document.getElementById('infMaxUses').value = inf?.max_uses ?? '';
+      document.getElementById('infEmail').value = inf?.email || '';
+      document.getElementById('infContact').value = inf?.whatsapp_or_phone || '';
+      document.getElementById('infExpires').value = inf?.expires_at ? inf.expires_at.slice(0, 10) : '';
+      document.getElementById('infNotes').value = inf?.notes || '';
+      openModal('influencerModal');
+    }
+
+    async function saveInfluencer(e) {
+      e.preventDefault();
+      const id = document.getElementById('infId').value;
+      const btn = document.getElementById('saveInfBtn');
+      btn.disabled = true;
+
+      const payload = {
+        name: document.getElementById('infName').value.trim(),
+        handle: document.getElementById('infHandle').value.trim(),
+        platform: document.getElementById('infPlatform').value,
+        coupon_code: document.getElementById('infCoupon').value.trim().toUpperCase(),
+        discount_type: 'percent',
+        discount_value: 10,
+        commission_percent: Number(document.getElementById('infCommission').value),
+        max_uses: document.getElementById('infMaxUses').value || null,
+        email: document.getElementById('infEmail').value.trim(),
+        whatsapp_or_phone: document.getElementById('infContact').value.trim(),
+        expires_at: document.getElementById('infExpires').value || null,
+        notes: document.getElementById('infNotes').value.trim(),
+      };
+
+      try {
+        if (id) {
+          await apiFetch('/.netlify/functions/admin-influencers', { method: 'PUT', body: JSON.stringify({ id, ...payload }) });
+          toast('Cupom atualizado com sucesso!');
+        } else {
+          await apiFetch('/.netlify/functions/admin-influencers', { method: 'POST', body: JSON.stringify(payload) });
+          toast(`Cupom ${payload.coupon_code} criado!`);
+        }
+        closeModal('influencerModal');
+        await refreshAll();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleInfluencerActive(id, active) {
+      try {
+        await apiFetch('/.netlify/functions/admin-influencers', {
+          method: 'PUT',
+          body: JSON.stringify({ id, active }),
+        });
+        toast(active ? 'Cupom ativado!' : 'Cupom pausado!');
+        await loadInfluencers();
+        renderOverview();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    async function deleteInfluencer(id, code) {
+      if (!confirm(`Tem certeza que deseja excluir o cupom ${code}? Os pedidos antigos permanecerão salvos no histórico.`)) return;
+      try {
+        await apiFetch(`/.netlify/functions/admin-influencers?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        toast(`Cupom ${code} excluído.`);
+        await refreshAll();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    async function updateOrderCommission(orderId, status) {
+      try {
+        await apiFetch('/.netlify/functions/admin-orders', {
+          method: 'PATCH',
+          body: JSON.stringify({ id: orderId, commission_status: status }),
+        });
+        toast('Status de comissão atualizado!');
+        await refreshAll();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    function openPayoutModal(influencerId = '') {
+      populateInfluencerSelects();
+      if (influencerId) {
+        document.getElementById('payInfluencer').value = influencerId;
+        const inf = state.influencers.find(i => i.id === influencerId);
+        const pendingEntries = Object.entries(inf?.stats?.commission_pending_by_currency || {}).filter(([, v]) => Number(v) > 0);
+        if (pendingEntries.length) {
+          document.getElementById('payCurrency').value = pendingEntries[0][0];
+          document.getElementById('payAmount').value = Number(pendingEntries[0][1]).toFixed(2);
+        } else {
+          document.getElementById('payAmount').value = '';
+        }
+      } else {
+        document.getElementById('payAmount').value = '';
+      }
+      document.getElementById('payReference').value = '';
+      document.getElementById('payNotes').value = '';
+      openModal('payoutModal');
+    }
+
+    async function savePayout(e) {
+      e.preventDefault();
+      const btn = document.getElementById('savePayBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/.netlify/functions/admin-payouts', {
+          method: 'POST',
+          body: JSON.stringify({
+            influencer_id: document.getElementById('payInfluencer').value,
+            amount: Number(document.getElementById('payAmount').value),
+            currency: document.getElementById('payCurrency').value,
+            method: document.getElementById('payMethod').value,
+            reference: document.getElementById('payReference').value.trim(),
+            notes: document.getElementById('payNotes').value.trim(),
+            mark_orders_paid: document.getElementById('payMarkOrders').checked,
+          }),
+        });
+        toast(`Pagamento registrado! ${res.marked_orders_paid || 0} pedido(s) marcado(s) como pagos.`);
+        closeModal('payoutModal');
+        await refreshAll();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportOrdersCsv() {
+      if (!state.orders.length) { toast('Nenhum pedido para exportar.'); return; }
+      const headers = ['Pedido','Data','Cliente','Email','Plano','Origem_Mae','Cupom','UTM_Source','Pais','Moeda','Bruto','Desconto','Total_Pago','Comissao_Pct','Comissao_Valor','Status_Pagamento','Status_Comissao'];
+      const rows = state.orders.map(o => [
+        o.order_number || o.id,
+        o.created_at,
+        o.customer_name || '',
+        o.customer_email || '',
+        o.plan || '',
+        o.influencer_name || 'Organico',
+        o.coupon_code || '',
+        o.utm_source || '',
+        o.country || '',
+        o.currency || 'usd',
+        o.base_price ?? '',
+        o.discount_amount ?? 0,
+        o.total_paid ?? '',
+        o.commission_percent ?? 0,
+        o.commission_amount ?? 0,
+        o.payment_status || '',
+        o.commission_status || '',
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `snapibaby-vendas-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('CSV exportado!');
+    }
+
+    // Boot
+    (async function init() {
+      if (!getToken()) {
+        showLogin();
+        return;
+      }
+      try {
+        await apiFetch('/.netlify/functions/admin-auth');
+        showApp();
+        await refreshAll();
+      } catch {
+        showLogin();
+      }
+    })();
+  </script>
 </body>
 </html>

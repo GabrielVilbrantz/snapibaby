@@ -253,6 +253,10 @@ const stripeReturnPromise = (async function handleStripeReturn() {
       const lsPlan    = localStorage.getItem('snapi_plan')           || 'premium';
       const lsThemes  = JSON.parse(localStorage.getItem('snapi_themes') || '[]');
       const lsPhotos  = JSON.parse(localStorage.getItem('snapi_baby_photo_urls') || '[]');
+      const lsCoupon  = localStorage.getItem('snapi_coupon_code') || '';
+      const lsUtmSrc  = localStorage.getItem('snapi_utm_source') || '';
+      const lsUtmCmp  = localStorage.getItem('snapi_utm_campaign') || '';
+      const lsUtmCnt  = localStorage.getItem('snapi_utm_content') || '';
 
       if (lsEmail && piParam) {
         const orderRes = await fetch('/.netlify/functions/create-order', {
@@ -269,7 +273,11 @@ const stripeReturnPromise = (async function handleStripeReturn() {
             stripeCustomerId:     null,
             stripePaymentMethod:  null,
             themesSelected:       lsThemes,
-            babyPhotoUrls:        lsPhotos
+            babyPhotoUrls:        lsPhotos,
+            couponCode:           lsCoupon,
+            utmSource:            lsUtmSrc,
+            utmCampaign:          lsUtmCmp,
+            utmContent:           lsUtmCnt
           })
         });
 

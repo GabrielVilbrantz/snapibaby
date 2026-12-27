@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="ref-tracker.js"></script>
   <script src="https://js.stripe.com/v3/"></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-9EM8JRS1PZ"></script>
@@ -836,6 +837,30 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
             <span style="flex:1;">+ Premium Frames &amp; Editing</span>
             <strong id="bump-price-summary">...</strong>
           </div>
+
+          <!-- PROMO / INFLUENCER COUPON -->
+          <div style="margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+            <div style="font-size:0.8rem;font-weight:600;color:#475569;margin-bottom:8px;">🎟️ Promo / Influencer Code</div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="coupon-input" placeholder="Enter code" maxlength="32"
+                style="flex:1;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;text-transform:uppercase;background:#fff;"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();applyCouponFromInput();}">
+              <button type="button" id="coupon-apply-btn" onclick="applyCouponFromInput()"
+                style="padding:9px 14px;border:none;border-radius:8px;background:#1e293b;color:#fff;font-size:0.85rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                Apply
+              </button>
+            </div>
+            <div id="coupon-msg" style="font-size:0.78rem;margin-top:6px;min-height:16px;"></div>
+          </div>
+
+          <div class="summary-item" id="discount-line" style="display:none;color:#15803d;font-weight:600;">
+            <span>Discount (<span id="discount-code-label"></span>)
+              <button type="button" onclick="removeCoupon()" title="Remove coupon"
+                style="background:none;border:none;color:#ef4444;font-size:0.75rem;cursor:pointer;text-decoration:underline;margin-left:4px;padding:0;">remove</button>
+            </span>
+            <strong id="discount-price">-0.00</strong>
+          </div>
+
           <div class="summary-item total">
             <span>Total:</span>
             <span id="total-price" style="min-width:60px;display:inline-block;">...</span>
@@ -1134,6 +1159,45 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
     let detectedZeroDecimal = false;
     let basePrice  = 47.00;
     let bumpPrice = 7.00;
+    let appliedCoupon = null;   // { code, discountType, discountValue, discountDisplay, discountLabel }
+    let discountAmountDisplay = 0;
+    let currentTotalDisplay = 47.00;
+
+    function getAttributionData() {
+      if (window.SnapiRef && typeof window.SnapiRef.getAttribution === 'function') {
+        return window.SnapiRef.getAttribution();
+      }
+      return {
+        couponCode:  (localStorage.getItem('snapi_coupon_code') || '').trim().toUpperCase(),
+        utmSource:   localStorage.getItem('snapi_utm_source') || '',
+        utmCampaign: localStorage.getItem('snapi_utm_campaign') || '',
+        utmContent:  localStorage.getItem('snapi_utm_content') || '',
+      };
+    }
+
+    function setCouponMessage(text, isError = false) {
+      const msgEl = document.getElementById('coupon-msg');
+      if (!msgEl) return;
+      msgEl.textContent = text || '';
+      msgEl.style.color = isError ? '#dc2626' : '#15803d';
+      msgEl.style.fontWeight = text ? '600' : '400';
+    }
+
+    function renderCouponUI() {
+      const line = document.getElementById('discount-line');
+      const codeEl = document.getElementById('discount-code-label');
+      const priceEl = document.getElementById('discount-price');
+      const input = document.getElementById('coupon-input');
+
+      if (appliedCoupon && discountAmountDisplay > 0) {
+        if (line) line.style.display = 'flex';
+        if (codeEl) codeEl.textContent = appliedCoupon.code;
+        if (priceEl) priceEl.textContent = '-' + formatPrice(discountAmountDisplay);
+        if (input && !input.value) input.value = appliedCoupon.code;
+      } else {
+        if (line) line.style.display = 'none';
+      }
+    }
 
     document.getElementById('plan-name').innerText = PLAN_NAMES[plan] || PLAN_NAMES.premium;
     // Não exibe preço antes da detecção geo — evita flash de preço errado
@@ -1195,6 +1259,9 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
       document.getElementById('bump-line').style.display = isChecked ? 'flex' : 'none';
       updateTotal(isChecked);
       syncBumpToggleBtn(isChecked);
+      if (window._autoInitData?.intentId) {
+        syncPaymentIntentWithServer(appliedCoupon?.code || '').catch(() => {});
+      }
     }
 
     function toggleBumpFromSummary() {
@@ -1222,8 +1289,132 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
       }
     }
     function updateTotal(hasBump = false) {
-      const total = basePrice + (hasBump ? bumpPrice : 0);
+      const subtotal = basePrice + (hasBump ? bumpPrice : 0);
+      const total = Math.max(0, subtotal - discountAmountDisplay);
+      currentTotalDisplay = total;
       document.getElementById('total-price').innerText = formatPrice(total);
+      renderCouponUI();
+    }
+
+    async function syncPaymentIntentWithServer(couponCode) {
+      const intentId = window._autoInitData?.intentId;
+      const hasBump  = document.getElementById('bumpCheck')?.checked ?? false;
+      const attr     = getAttributionData();
+
+      if (!intentId) {
+        // PI ainda não criado: valida apenas para preview
+        if (!couponCode) {
+          appliedCoupon = null;
+          discountAmountDisplay = 0;
+          updateTotal(hasBump);
+          return { ok: true };
+        }
+        const vRes = await fetch('/.netlify/functions/validate-coupon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: couponCode, plan: plan || 'premium', hasBump, country: detectedCountry })
+        });
+        const vData = await vRes.json();
+        if (!vRes.ok || !vData.valid) {
+          return { ok: false, error: vData.error || 'Invalid coupon code.' };
+        }
+        appliedCoupon = {
+          code: vData.code,
+          discountType: vData.discountType,
+          discountValue: vData.discountValue,
+          discountDisplay: vData.discountDisplay,
+          discountLabel: vData.discountLabel,
+        };
+        discountAmountDisplay = Number(vData.discountDisplay) || 0;
+        currentTotalDisplay = Number(vData.totalDisplay) || basePrice;
+        document.getElementById('total-price').innerText = formatPrice(currentTotalDisplay);
+        renderCouponUI();
+        return { ok: true, coupon: appliedCoupon };
+      }
+
+      const res = await fetch('/.netlify/functions/update-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          intentId,
+          plan: plan || 'premium',
+          hasBump,
+          exitDiscount: exitDiscountApplied,
+          couponCode: couponCode || '',
+          country: detectedCountry,
+          utmSource: attr.utmSource,
+          utmCampaign: attr.utmCampaign,
+          utmContent: attr.utmContent,
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { ok: false, error: data.error || 'Could not update order total.' };
+      }
+
+      if (couponCode && !data.couponApplied) {
+        return { ok: false, error: data.couponError || 'Invalid coupon code.' };
+      }
+
+      appliedCoupon = data.couponApplied || null;
+      discountAmountDisplay = Number(data.discountDisplay) || 0;
+      basePrice = Number(data.planDisplay) || basePrice;
+      bumpPrice = Number(data.bumpDisplay) || bumpPrice;
+      currentTotalDisplay = Number(data.totalDisplay) || Math.max(0, basePrice + (hasBump ? bumpPrice : 0) - discountAmountDisplay);
+      document.getElementById('total-price').innerText = formatPrice(currentTotalDisplay);
+      renderCouponUI();
+
+      // Atualiza o Stripe Payment Element / Express Checkout com o novo valor
+      if (stripeElements && typeof stripeElements.fetchUpdates === 'function') {
+        try { await stripeElements.fetchUpdates(); } catch (e) { console.warn('fetchUpdates:', e.message); }
+      }
+
+      return { ok: true, coupon: appliedCoupon };
+    }
+
+    async function applyCouponFromInput() {
+      const input = document.getElementById('coupon-input');
+      const btn   = document.getElementById('coupon-apply-btn');
+      const code  = (input?.value || '').trim().toUpperCase();
+
+      if (!code) {
+        setCouponMessage('Please enter a code.', true);
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      setCouponMessage('Checking code...', false);
+
+      try {
+        const result = await syncPaymentIntentWithServer(code);
+        if (!result.ok) {
+          setCouponMessage(result.error || 'Invalid coupon code.', true);
+        } else {
+          if (window.SnapiRef) window.SnapiRef.setCoupon(result.coupon.code);
+          else localStorage.setItem('snapi_coupon_code', result.coupon.code);
+          setCouponMessage(`✅ Code ${result.coupon.code} applied (${result.coupon.discountLabel})!`, false);
+        }
+      } catch (e) {
+        setCouponMessage('Error checking code. Please try again.', true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Apply'; }
+      }
+    }
+
+    async function removeCoupon() {
+      const input = document.getElementById('coupon-input');
+      if (input) input.value = '';
+      if (window.SnapiRef) window.SnapiRef.clearCoupon();
+      else localStorage.removeItem('snapi_coupon_code');
+      appliedCoupon = null;
+      discountAmountDisplay = 0;
+      setCouponMessage('');
+      updateTotal(document.getElementById('bumpCheck')?.checked ?? false);
+      try {
+        await syncPaymentIntentWithServer('');
+      } catch (e) {
+        console.warn('removeCoupon sync failed:', e.message);
+      }
     }
 
 
@@ -1258,6 +1449,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
         const hasBump        = document.getElementById('bumpCheck')?.checked ?? false;
         const themesSelected = JSON.parse(localStorage.getItem('snapi_themes') || '[]');
         const babyPhotoUrls  = JSON.parse(localStorage.getItem('snapi_baby_photo_urls') || '[]');
+        const attr           = getAttributionData();
 
         const piRes = await fetch('/.netlify/functions/create-payment-intent', {
           method: 'POST',
@@ -1267,14 +1459,36 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
             customerEmail: '', customerName: '',
             babyPhotoUrls, themesSelected,
             country: detectedCountry,
-            exitDiscount: exitDiscountApplied
+            exitDiscount: exitDiscountApplied,
+            couponCode: attr.couponCode,
+            utmSource: attr.utmSource,
+            utmCampaign: attr.utmCampaign,
+            utmContent: attr.utmContent
           })
         });
         if (!piRes.ok) return;
-        const { clientSecret, customerId, intentId } = await piRes.json();
+        const piData = await piRes.json();
+        const { clientSecret, customerId, intentId } = piData;
 
         currentClientSecret = clientSecret;
         window._autoInitData = { customerId, intentId, planName };
+
+        // Reflete cupom auto-aplicado (vindo de link ?ref= ou localStorage)
+        if (piData.couponApplied) {
+          appliedCoupon = piData.couponApplied;
+          discountAmountDisplay = Number(piData.discountDisplay) || 0;
+          currentTotalDisplay = Number(piData.totalDisplay) || basePrice;
+          document.getElementById('total-price').innerText = formatPrice(currentTotalDisplay);
+          const input = document.getElementById('coupon-input');
+          if (input) input.value = appliedCoupon.code;
+          setCouponMessage(`✅ Code ${appliedCoupon.code} applied (${appliedCoupon.discountLabel})!`, false);
+          renderCouponUI();
+        } else if (attr.couponCode && piData.couponError) {
+          const input = document.getElementById('coupon-input');
+          if (input) input.value = attr.couponCode;
+          setCouponMessage(piData.couponError, true);
+          if (window.SnapiRef) window.SnapiRef.clearCoupon();
+        }
 
         // Montar Payment Element
         stripeElements = stripeClient.elements({
@@ -1384,6 +1598,7 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
       const themesSelected = JSON.parse(localStorage.getItem('snapi_themes') || '[]');
       const babyPhotoUrls  = JSON.parse(localStorage.getItem('snapi_baby_photo_urls') || '[]');
 
+      const attr = getAttributionData();
       let order = null;
       try {
         const orderRes = await fetch('/.netlify/functions/create-order', {
@@ -1392,11 +1607,16 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
           body: JSON.stringify({
             customerName, customerEmail, plan: planName,
             basePrice, bumpAdded: hasBump,
-            totalPaid: basePrice + (hasBump ? bumpPrice : 0),
+            totalPaid: Math.max(0, basePrice + (hasBump ? bumpPrice : 0) - discountAmountDisplay),
             stripePaymentIntent: intentId,
             stripeCustomerId: customerId,
             stripePaymentMethod: null,
-            themesSelected, babyPhotoUrls
+            themesSelected, babyPhotoUrls,
+            couponCode: appliedCoupon?.code || attr.couponCode,
+            country: detectedCountry,
+            utmSource: attr.utmSource,
+            utmCampaign: attr.utmCampaign,
+            utmContent: attr.utmContent
           })
         });
         if (orderRes.ok) {
@@ -1470,7 +1690,8 @@ src="https://www.facebook.com/tr?id=1470350508267862&ev=PageView&noscript=1"
 
       // ── Redirect para upsell ──
       const pmId = paymentIntent.payment_method;
-      const totalPaid = (basePrice + (hasBump ? bumpPrice : 0)).toFixed(2);
+      const totalPaid = Math.max(0, basePrice + (hasBump ? bumpPrice : 0) - discountAmountDisplay).toFixed(2);
+      if (window.SnapiRef) window.SnapiRef.clearCoupon();
       paymentCompleted = true;
       exitShown = true;
       window.onbeforeunload = null;
