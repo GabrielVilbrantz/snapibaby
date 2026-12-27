@@ -3,8 +3,8 @@
 // Cole sua anon key abaixo (Settings → API no Supabase)
 // ============================================================
 
-const SUPABASE_URL  = 'https://iuznydllmsfejuypddfo.supabase.co';
-const SUPABASE_ANON = 'sb_publishable__qRTExvaQurG4cZo7XI-bw_72X0ROmo';
+const SUPABASE_URL  = 'https://itzqtuovlxqfcjkwbxgv.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_edfALtAxhbYReWSjyUQOZw_GWGd7PJO';
 
 // ============================================================
 // Inicializa o cliente Supabase (usa CDN no HTML)
