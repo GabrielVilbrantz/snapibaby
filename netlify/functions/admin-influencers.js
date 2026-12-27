@@ -5,8 +5,27 @@
 // ============================================================
 
 const { createClient } = require('@supabase/supabase-js');
-const { verifyAdminRequest } = require('./lib/auth');
+const { verifyAdminRequest, hashPortalPassword } = require('./lib/auth');
 const { FIXED_INFLUENCER_DISCOUNT_PERCENT, normalizeCouponCode } = require('./lib/coupons');
+
+function sanitizeInfluencer(inf) {
+  if (!inf) return inf;
+  const { portal_password_hash, ...rest } = inf;
+  return {
+    ...rest,
+    has_portal_password: Boolean(portal_password_hash),
+  };
+}
+
+function formatDbError(error, couponCode) {
+  if (error.code === '23505') {
+    return { status: 409, message: couponCode ? `O cupom "${couponCode}" já existe. Escolha outro código.` : 'Esse código de cupom já está em uso por outra mãe.' };
+  }
+  if (String(error.message || '').includes('portal_password_hash')) {
+    return { status: 500, message: 'Coluna portal_password_hash ainda não existe no Supabase. Rode snapibaby/supabase_portal_migration.sql no SQL Editor.' };
+  }
+  return { status: 500, message: error.message };
+}
 
 const HEADERS = {
   'Access-Control-Allow-Origin':  '*',
@@ -89,7 +108,7 @@ exports.handler = async (event) => {
       }
 
       const enriched = (influencers || []).map(inf => ({
-        ...inf,
+        ...sanitizeInfluencer(inf),
         stats: statsByInf[inf.id],
       }));
 
@@ -120,34 +139,44 @@ exports.handler = async (event) => {
 
       const expires_at = body.expires_at ? new Date(body.expires_at).toISOString() : null;
 
+      let portal_password_hash = null;
+      if (body.portal_password !== undefined && String(body.portal_password).trim() !== '') {
+        try {
+          portal_password_hash = hashPortalPassword(String(body.portal_password));
+        } catch (pwErr) {
+          return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: pwErr.message }) };
+        }
+      }
+
+      const insertPayload = {
+        name,
+        handle:            body.handle ? String(body.handle).trim() : null,
+        platform,
+        email:             body.email ? String(body.email).trim() : null,
+        whatsapp_or_phone: body.whatsapp_or_phone ? String(body.whatsapp_or_phone).trim() : null,
+        coupon_code,
+        discount_type,
+        discount_value,
+        commission_percent,
+        active:            body.active !== false,
+        max_uses,
+        expires_at,
+        notes:             body.notes ? String(body.notes).trim() : null,
+      };
+      if (portal_password_hash) insertPayload.portal_password_hash = portal_password_hash;
+
       const { data, error } = await db
         .from('influencers')
-        .insert({
-          name,
-          handle:            body.handle ? String(body.handle).trim() : null,
-          platform,
-          email:             body.email ? String(body.email).trim() : null,
-          whatsapp_or_phone: body.whatsapp_or_phone ? String(body.whatsapp_or_phone).trim() : null,
-          coupon_code,
-          discount_type,
-          discount_value,
-          commission_percent,
-          active:            body.active !== false,
-          max_uses,
-          expires_at,
-          notes:             body.notes ? String(body.notes).trim() : null,
-        })
+        .insert(insertPayload)
         .select('*')
         .single();
 
       if (error) {
-        const msg = error.code === '23505'
-          ? `O cupom "${coupon_code}" já existe. Escolha outro código.`
-          : error.message;
-        return { statusCode: error.code === '23505' ? 409 : 500, headers: HEADERS, body: JSON.stringify({ error: msg }) };
+        const formatted = formatDbError(error, coupon_code);
+        return { statusCode: formatted.status, headers: HEADERS, body: JSON.stringify({ error: formatted.message }) };
       }
 
-      return { statusCode: 201, headers: HEADERS, body: JSON.stringify({ influencer: data }) };
+      return { statusCode: 201, headers: HEADERS, body: JSON.stringify({ influencer: sanitizeInfluencer(data) }) };
     }
 
     // ── PUT: atualizar influencer / cupom ──
@@ -187,6 +216,15 @@ exports.handler = async (event) => {
         updates.expires_at = body.expires_at ? new Date(body.expires_at).toISOString() : null;
       }
       if (body.notes !== undefined) updates.notes = body.notes ? String(body.notes).trim() : null;
+      if (body.clear_portal_password === true) {
+        updates.portal_password_hash = null;
+      } else if (body.portal_password !== undefined && String(body.portal_password).trim() !== '') {
+        try {
+          updates.portal_password_hash = hashPortalPassword(String(body.portal_password));
+        } catch (pwErr) {
+          return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: pwErr.message }) };
+        }
+      }
 
       const { data, error } = await db
         .from('influencers')
@@ -196,13 +234,11 @@ exports.handler = async (event) => {
         .single();
 
       if (error) {
-        const msg = error.code === '23505'
-          ? 'Esse código de cupom já está em uso por outra mãe.'
-          : error.message;
-        return { statusCode: error.code === '23505' ? 409 : 500, headers: HEADERS, body: JSON.stringify({ error: msg }) };
+        const formatted = formatDbError(error, null);
+        return { statusCode: formatted.status, headers: HEADERS, body: JSON.stringify({ error: formatted.message }) };
       }
 
-      return { statusCode: 200, headers: HEADERS, body: JSON.stringify({ influencer: data }) };
+      return { statusCode: 200, headers: HEADERS, body: JSON.stringify({ influencer: sanitizeInfluencer(data) }) };
     }
 
     // ── DELETE: excluir influencer ──

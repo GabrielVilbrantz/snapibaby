@@ -33,8 +33,21 @@ CREATE TABLE IF NOT EXISTS influencers (
   max_uses           INTEGER CHECK (max_uses IS NULL OR max_uses > 0),
   uses_count         INTEGER NOT NULL DEFAULT 0,
   expires_at         TIMESTAMP WITH TIME ZONE,
-  notes              TEXT
+  notes              TEXT,
+  portal_password_hash TEXT
 );
+
+-- Garante a coluna em instalações existentes
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name   = 'influencers'
+      AND column_name  = 'portal_password_hash'
+  ) THEN
+    ALTER TABLE public.influencers ADD COLUMN portal_password_hash TEXT;
+  END IF;
+END $$;
 
 -- 2. Tabela de Pagamentos de Comissão (Payouts)
 CREATE TABLE IF NOT EXISTS commission_payouts (

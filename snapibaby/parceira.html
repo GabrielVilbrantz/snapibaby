@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portal da Parceira | SnapiBaby</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff4d6d;
+      --primary-dark: #e03556;
+      --dark: #161822;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --border: #e7eaf0;
+      --text: #1f2433;
+      --muted: #6e758a;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --info: #4f46e5;
+      --info-bg: #eef2ff;
+      --radius: 14px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ===== LOGIN ===== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #fff0f4 0%, #f4f6fa 58%);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 36px 30px;
+      box-shadow: 0 20px 60px rgba(22, 24, 34, 0.11);
+      border: 1px solid var(--border);
+    }
+    .login-header { text-align: center; margin-bottom: 24px; }
+    .login-logo { font-size: 2.3rem; margin-bottom: 8px; }
+    .login-card h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; color: var(--dark); }
+    .login-card p { color: var(--muted); font-size: 0.9rem; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .field-wrap { position: relative; }
+    .login-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.12); }
+    .login-input.upper { text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #f8f9fc; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: #262a3a; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; padding: 13px; font-size: 0.96rem; margin-top: 6px; }
+    .login-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .login-foot {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ===== PORTAL LAYOUT ===== */
+    .portal-shell { display: none; min-height: 100vh; }
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .brand span { color: var(--primary); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    /* ===== WELCOME / SHARE HERO ===== */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #fff6f8 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 24px rgba(22, 24, 34, 0.04);
+    }
+    .hero-info h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; color: var(--dark); }
+    .hero-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+    .share-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 280px;
+      flex: 1;
+      max-width: 480px;
+    }
+    .share-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .share-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .share-url {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+      color: var(--text);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      border-top: 3px solid var(--border);
+    }
+    .stat-card.accent-pink { border-top-color: var(--primary); }
+    .stat-card.accent-green { border-top-color: var(--success); }
+    .stat-card.accent-amber { border-top-color: var(--warning); }
+    .stat-card.accent-indigo { border-top-color: var(--info); }
+    .stat-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--dark); line-height: 1.2; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ===== TABS & CARDS ===== */
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header h3 { font-size: 0.98rem; font-weight: 800; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      background: #fafbfd;
+    }
+    tr:last-child td { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .code-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--dark);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--success-bg); color: #047857; }
+    .badge-amber { background: var(--warning-bg); color: #b45309; }
+    .badge-red { background: var(--danger-bg); color: #b91c1c; }
+    .badge-indigo { background: var(--info-bg); color: var(--info); }
+    .badge-gray { background: #eef0f4; color: #4b5563; }
+
+    .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+    .footnote { margin-top: 18px; font-size: 0.78rem; color: var(--muted); text-align: center; line-height: 1.5; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 99;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 820px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .login-card { padding: 28px 20px; }
+      .stats-grid { gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 1.2rem; }
+      .share-box { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">🍼</div>
+        <h1>Portal da Parceira</h1>
+        <p>Acompanhe os pedidos e comissões do seu cupom SnapiBaby</p>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginCoupon">Seu cupom</label>
+          <input type="text" id="loginCoupon" class="login-input upper" placeholder="Ex: MEUAMOR" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Sua senha</label>
+          <div class="field-wrap">
+            <input type="password" id="loginPassword" class="login-input" placeholder="Digite sua senha" autocomplete="current-password" required>
+            <button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Mostrar senha">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Entrar no painel</button>
+      </form>
+      <div class="login-error" id="loginError"></div>
+      <div class="login-foot">Esqueceu sua senha? Peça uma nova ao time SnapiBaby.</div>
+    </div>
+  </div>
+
+  <!-- ===== PORTAL ===== -->
+  <div class="portal-shell" id="portalShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">🍼 Snapi<span>Parceiras</span></div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="loadDashboard()">↻ Atualizar</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-card">
+        <div class="hero-info">
+          <h2 id="partnerName">Olá!</h2>
+          <div class="hero-meta">
+            <span id="partnerHandle"></span>
+            <span class="code-pill" id="partnerCoupon">—</span>
+            <span class="badge badge-indigo" id="partnerCommission">20% comissão</span>
+            <span id="partnerStatusBadge"></span>
+          </div>
+        </div>
+        <div class="share-box">
+          <div class="share-label">Seu link de divulgação (10% OFF para seguidoras)</div>
+          <div class="share-row">
+            <div class="share-url" id="shareUrlText">—</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyShareLink()">Copiar link</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="copyCoupon()">Copiar cupom</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid" id="statsGrid"></section>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">Meus Pedidos</button>
+        <button type="button" class="tab-btn" id="tabPayoutsBtn" onclick="switchTab('payouts')">Pagamentos Recebidos</button>
+      </div>
+
+      <section class="panel active" id="panelOrders">
+        <div class="card">
+          <div class="card-header">
+            <h3>Pedidos com seu cupom / link</h3>
+            <span class="muted" id="ordersCountLabel">0 pedido(s)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pedido / Data</th>
+                  <th>Cliente</th>
+                  <th>Plano</th>
+                  <th>Valor Pago</th>
+                  <th>Desconto</th>
+                  <th>Sua Comissão</th>
+                  <th>Pagamento</th>
+                  <th>Status Comissão</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panelPayouts">
+        <div class="card">
+          <div class="card-header">
+            <h3>Histórico de Pagamentos</h3>
+            <span class="muted" id="payoutsCountLabel">0 pagamento(s)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Valor</th>
+                  <th>Método</th>
+                  <th>Referência / Comprovante</th>
+                </tr>
+              </thead>
+              <tbody id="payoutsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <p class="footnote">
+        Por privacidade das clientes, exibimos apenas o primeiro nome e a inicial.<br>
+        As comissões são contabilizadas automaticamente sobre os pedidos pagos com seu cupom ou link exclusivo.
+      </p>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TOKEN_KEY = 'snapi_partner_token';
+    let state = { partner: null, summary: null, orders: [], payouts: [] };
+
+    const CURRENCY_SYMBOLS = {
+      usd: '$', brl: 'R$', eur: '€', gbp: '£', cad: 'CA$', aud: 'A$',
+      mxn: 'MX$', ars: 'AR$', clp: 'CL$', cop: 'CO$', pen: 'S/',
+    };
+    const ZERO_DECIMAL = new Set(['clp', 'jpy', 'krw', 'pyg']);
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fmtMoney(amount, currency = 'usd') {
+      const cur = (currency || 'usd').toLowerCase();
+      const sym = CURRENCY_SYMBOLS[cur] || cur.toUpperCase() + ' ';
+      const num = Number(amount) || 0;
+      if (ZERO_DECIMAL.has(cur)) return `${sym}${Math.round(num).toLocaleString('pt-BR')}`;
+      return `${sym}${num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fmtCurrencyMap(map) {
+      const entries = Object.entries(map || {}).filter(([, v]) => Number(v) !== 0);
+      if (!entries.length) return '$0,00';
+      return entries.map(([cur, val]) => fmtMoney(val, cur)).join(' + ');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('pt-BR', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit',
+        });
+      } catch { return iso; }
+    }
+
+    function shareLink(code) {
+      return `${window.location.origin}/?ref=${encodeURIComponent(code || '')}`;
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(successMsg || 'Copiado!');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(successMsg || 'Copiado!');
+      }
+    }
+
+    function copyShareLink() {
+      if (!state.partner?.coupon_code) return;
+      copyText(shareLink(state.partner.coupon_code), 'Link de divulgação copiado!');
+    }
+
+    function copyCoupon() {
+      if (!state.partner?.coupon_code) return;
+      copyText(state.partner.coupon_code, 'Cupom copiado!');
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('loginPassword');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+
+    function showLogin(errorMsg = '') {
+      document.getElementById('portalShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      const errEl = document.getElementById('loginError');
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.style.display = 'block';
+      } else {
+        errEl.style.display = 'none';
+      }
+    }
+
+    function showPortal() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('portalShell').style.display = 'block';
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      state = { partner: null, summary: null, orders: [], payouts: [] };
+      document.getElementById('loginPassword').value = '';
+      showLogin();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+      document.getElementById('tabPayoutsBtn').classList.toggle('active', tab === 'payouts');
+      document.getElementById('panelOrders').classList.toggle('active', tab === 'orders');
+      document.getElementById('panelPayouts').classList.toggle('active', tab === 'payouts');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      const coupon_code = document.getElementById('loginCoupon').value.trim().toUpperCase();
+      const password = document.getElementById('loginPassword').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      errEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/.netlify/functions/partner-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ coupon_code, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.token) {
+          throw new Error(data.error || 'Cupom ou senha incorretos.');
+        }
+        localStorage.setItem(TOKEN_KEY, data.token);
+        showPortal();
+        await loadDashboard();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no painel';
+      }
+    }
+
+    function renderPaymentBadge(status) {
+      if (status === 'paid') return '<span class="badge badge-green">✅ Pago</span>';
+      if (status === 'pending') return '<span class="badge badge-amber">⏳ Pendente</span>';
+      if (status === 'refunded') return '<span class="badge badge-red">↩️ Reembolsado</span>';
+      return '<span class="badge badge-red">Falhou</span>';
+    }
+
+    function renderCommissionBadge(status) {
+      if (status === 'paid') return '<span class="badge badge-green">✅ Paga</span>';
+      if (status === 'cancelled') return '<span class="badge badge-red">Cancelada</span>';
+      return '<span class="badge badge-amber">⏳ Pendente</span>';
+    }
+
+    function render() {
+      const p = state.partner || {};
+      const s = state.summary || {};
+
+      document.getElementById('partnerName').textContent = `Olá, ${p.name || 'parceira'}!`;
+      document.getElementById('partnerHandle').textContent = p.handle || '';
+      document.getElementById('partnerCoupon').textContent = p.coupon_code || '—';
+      document.getElementById('partnerCommission').textContent = `${Number(p.commission_percent || 0)}% de comissão`;
+      document.getElementById('partnerStatusBadge').innerHTML = p.active
+        ? '<span class="badge badge-green">Cupom ativo</span>'
+        : '<span class="badge badge-gray">Cupom pausado</span>';
+      document.getElementById('shareUrlText').textContent = shareLink(p.coupon_code);
+
+      const usesLabel = p.max_uses ? `${p.uses_count || 0} / ${p.max_uses}` : `${p.uses_count || 0}`;
+      const usesSub = p.max_uses ? 'Limite definido' : 'Sem limite de usos';
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card accent-pink">
+          <div class="stat-label">Usos do Cupom</div>
+          <div class="stat-value">${esc(usesLabel)}</div>
+          <div class="stat-sub">${esc(usesSub)}</div>
+        </div>
+        <div class="stat-card accent-indigo">
+          <div class="stat-label">Vendas Pagas</div>
+          <div class="stat-value">${s.paid_orders || 0}</div>
+          <div class="stat-sub">Receita: ${esc(fmtCurrencyMap(s.revenue_by_currency))}</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-label">Comissão Pendente</div>
+          <div class="stat-value">${esc(fmtCurrencyMap(s.commission_pending_by_currency))}</div>
+          <div class="stat-sub">A receber</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="stat-label">Comissão Paga</div>
+          <div class="stat-value">${esc(fmtCurrencyMap(s.commission_paid_by_currency))}</div>
+          <div class="stat-sub">Já transferido</div>
+        </div>
+      `;
+
+      document.getElementById('ordersCountLabel').textContent = `${state.orders.length} pedido(s)`;
+      const ordersBody = document.getElementById('ordersBody');
+      if (!state.orders.length) {
+        ordersBody.innerHTML = '<tr><td colspan="8" class="empty-state">Ainda não há pedidos com seu cupom. Compartilhe seu link acima para começar!</td></tr>';
+      } else {
+        ordersBody.innerHTML = state.orders.map(o => `
+          <tr>
+            <td><strong>${esc(o.order_number || o.id.slice(0, 8))}</strong><div class="muted">${fmtDate(o.created_at)}</div></td>
+            <td>${esc(o.customer_label || 'Cliente')}</td>
+            <td><span class="badge badge-gray">${esc(o.plan)}</span>${o.bump_added ? ' <span class="badge badge-indigo">+Bump</span>' : ''}${o.upsell_added ? ' <span class="badge badge-indigo">+Upsell</span>' : ''}</td>
+            <td><strong>${esc(fmtMoney(o.total_paid, o.currency))}</strong></td>
+            <td>${Number(o.discount_amount) > 0 ? '-' + esc(fmtMoney(o.discount_amount, o.currency)) : '—'}</td>
+            <td><strong>${esc(fmtMoney(o.commission_amount, o.currency))}</strong><div class="muted">${Number(o.commission_percent || 0)}%</div></td>
+            <td>${renderPaymentBadge(o.payment_status)}</td>
+            <td>${o.payment_status === 'paid' ? renderCommissionBadge(o.commission_status) : '<span class="muted">—</span>'}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('payoutsCountLabel').textContent = `${state.payouts.length} pagamento(s)`;
+      const payoutsBody = document.getElementById('payoutsBody');
+      if (!state.payouts.length) {
+        payoutsBody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum pagamento registrado ainda.</td></tr>';
+      } else {
+        payoutsBody.innerHTML = state.payouts.map(pay => `
+          <tr>
+            <td>${fmtDate(pay.paid_at)}</td>
+            <td><strong style="color:var(--success);">${esc(fmtMoney(pay.amount, pay.currency))}</strong></td>
+            <td><span class="badge badge-indigo">${esc((pay.method || '').toUpperCase())}</span></td>
+            <td>${esc(pay.reference || '—')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function loadDashboard() {
+      const token = getToken();
+      if (!token) { showLogin(); return; }
+      try {
+        const res = await fetch('/.netlify/functions/partner-dashboard', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          showLogin(data.error || 'Sessão expirada. Entre novamente.');
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || 'Erro ao carregar dados.');
+        state = {
+          partner: data.partner,
+          summary: data.summary,
+          orders: data.orders || [],
+          payouts: data.payouts || [],
+        };
+        showPortal();
+        render();
+      } catch (err) {
+        toast('Erro: ' + err.message);
+      }
+    }
+
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const prefill = params.get('cupom') || params.get('code') || '';
+      if (prefill) document.getElementById('loginCoupon').value = prefill.toUpperCase();
+      if (getToken()) {
+        loadDashboard();
+      } else {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

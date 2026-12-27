@@ -447,7 +447,13 @@
         <section class="tab-panel" id="tab-influencers">
           <div class="card">
             <div class="card-header">
-              <h3>👩‍👧 Mães TikTokers &amp; Influencers</h3>
+              <div>
+                <h3>👩‍👧 Mães TikTokers &amp; Influencers</h3>
+                <div class="muted" style="margin-top:4px;font-size:0.8rem;">
+                  Portal das parceiras: <a href="parceira.html" target="_blank" style="color:var(--info);font-weight:600;text-decoration:none;">parceira.html ↗</a>
+                  <button type="button" class="btn btn-secondary btn-sm" style="margin-left:8px;padding:3px 8px;font-size:0.72rem;" onclick="copyText(portalUrl(), 'Link do portal copiado!')">Copiar link</button>
+                </div>
+              </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openInfluencerModal()">+ Cadastrar Cupom</button>
             </div>
             <div class="table-wrap">
@@ -608,6 +614,14 @@
           <div class="form-group full">
             <label>Data de expiração (opcional)</label>
             <input type="date" id="infExpires">
+          </div>
+          <div class="form-group full">
+            <label>Senha do Portal da Parceira <span id="infPwHint" class="muted" style="font-weight:500;">(login com cupom + esta senha)</span></label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="password" id="infPortalPassword" placeholder="Mínimo 4 caracteres (ex: thais2026)" autocomplete="new-password" style="flex:1;">
+              <button type="button" class="btn btn-secondary btn-sm" id="toggleInfPwBtn" onclick="toggleInfPasswordVisibility()" title="Mostrar/ocultar senha" style="padding:10px 12px;">👁️</button>
+            </div>
+            <div id="infPwStatus" class="muted" style="margin-top:5px;font-size:0.78rem;"></div>
           </div>
           <div class="form-group full">
             <label>Notas internas</label>
@@ -947,7 +961,10 @@
         rankBody.innerHTML = ranked.slice(0, 10).map(inf => `
           <tr>
             <td><strong>${esc(inf.name)}</strong><div class="muted">${esc(inf.handle || '—')}</div></td>
-            <td><span class="code-pill">${esc(inf.coupon_code)}</span></td>
+            <td>
+              <span class="code-pill">${esc(inf.coupon_code)}</span>
+              <div class="muted" style="margin-top:4px;font-size:0.74rem;">${inf.has_portal_password ? '🔑 Portal ativo' : '⚪ Sem senha portal'}</div>
+            </td>
             <td><span class="badge badge-indigo">${esc(PLATFORM_LABELS[inf.platform] || inf.platform)}</span></td>
             <td><strong>${inf.stats?.paid_orders || 0}</strong></td>
             <td>${esc(fmtCurrencyMap(inf.stats?.revenue_by_currency))}</td>
@@ -992,7 +1009,10 @@
               <div class="muted">${esc(inf.handle || '')} · ${esc(PLATFORM_LABELS[inf.platform] || inf.platform)}</div>
               ${inf.whatsapp_or_phone ? `<div class="muted">${esc(inf.whatsapp_or_phone)}</div>` : ''}
             </td>
-            <td><span class="code-pill">${esc(inf.coupon_code)}</span></td>
+            <td>
+              <span class="code-pill">${esc(inf.coupon_code)}</span>
+              <div class="muted" style="margin-top:4px;font-size:0.74rem;">${inf.has_portal_password ? '🔑 Portal ativo' : '⚪ Sem senha portal'}</div>
+            </td>
             <td><strong>${esc(discountLabel)}</strong></td>
             <td>${Number(inf.commission_percent)}%</td>
             <td>${esc(usesLabel)}</td>
@@ -1001,7 +1021,8 @@
             <td>${inf.active ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-gray">Pausado</span>'}</td>
             <td>
               <div class="actions-row">
-                <button type="button" class="btn btn-secondary btn-sm" title="Copiar link" onclick="copyText('${esc(shareLink(inf.coupon_code))}', 'Link copiado!')">🔗</button>
+                <button type="button" class="btn btn-secondary btn-sm" title="Copiar link de indicação" onclick="copyText('${esc(shareLink(inf.coupon_code))}', 'Link de indicação copiado!')">🔗</button>
+                <button type="button" class="btn btn-secondary btn-sm" title="Copiar acesso do portal" onclick="copyPortalInvite('${esc(inf.coupon_code)}', '${esc(inf.name)}')">🔑</button>
                 <button type="button" class="btn btn-success btn-sm" title="Registrar pagamento" onclick="openPayoutModal('${esc(inf.id)}')">💸</button>
                 <button type="button" class="btn btn-secondary btn-sm" title="Editar" onclick="openInfluencerModal('${esc(inf.id)}')">✏️</button>
                 <button type="button" class="btn btn-secondary btn-sm" title="${inf.active ? 'Pausar' : 'Ativar'}" onclick="toggleInfluencerActive('${esc(inf.id)}', ${!inf.active})">${inf.active ? '⏸️' : '▶️'}</button>
@@ -1078,6 +1099,29 @@
       `).join('');
     }
 
+    function portalUrl() {
+      return `${window.location.origin}/parceira.html`;
+    }
+
+    function copyPortalInvite(code, name) {
+      const link = `${portalUrl()}?cupom=${encodeURIComponent(code)}`;
+      const msg = [
+        `Oi, ${name}! Seu acesso ao painel de parceira SnapiBaby está pronto:`,
+        ``,
+        `🔗 Painel: ${link}`,
+        `🎟️ Cupom (login): ${code}`,
+        `🔐 Senha: (envie a senha que você definiu)`,
+        ``,
+        `Link de divulgação (10% OFF para seguidoras): ${shareLink(code)}`,
+      ].join('\n');
+      copyText(msg, 'Mensagem de acesso copiada!');
+    }
+
+    function toggleInfPasswordVisibility() {
+      const input = document.getElementById('infPortalPassword');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
     function openInfluencerModal(id = '') {
       const inf = id ? state.influencers.find(i => i.id === id) : null;
       document.getElementById('infModalTitle').textContent = inf ? `Editar Cupom — ${inf.coupon_code}` : 'Nova Mãe / Cupom';
@@ -1092,6 +1136,18 @@
       document.getElementById('infContact').value = inf?.whatsapp_or_phone || '';
       document.getElementById('infExpires').value = inf?.expires_at ? inf.expires_at.slice(0, 10) : '';
       document.getElementById('infNotes').value = inf?.notes || '';
+      const pwInput = document.getElementById('infPortalPassword');
+      pwInput.value = '';
+      pwInput.type = 'password';
+      const pwStatus = document.getElementById('infPwStatus');
+      const pwHint = document.getElementById('infPwHint');
+      if (inf) {
+        pwHint.textContent = '(deixe em branco para manter a atual)';
+        pwStatus.textContent = inf.has_portal_password ? '✅ Senha do portal já configurada.' : '⚠️ Nenhuma senha configurada ainda.';
+      } else {
+        pwHint.textContent = '(login da parceira com cupom + esta senha)';
+        pwStatus.textContent = '';
+      }
       openModal('influencerModal');
     }
 
@@ -1100,6 +1156,8 @@
       const id = document.getElementById('infId').value;
       const btn = document.getElementById('saveInfBtn');
       btn.disabled = true;
+
+      const portalPw = document.getElementById('infPortalPassword').value.trim();
 
       const payload = {
         name: document.getElementById('infName').value.trim(),
@@ -1115,6 +1173,7 @@
         expires_at: document.getElementById('infExpires').value || null,
         notes: document.getElementById('infNotes').value.trim(),
       };
+      if (portalPw) payload.portal_password = portalPw;
 
       try {
         if (id) {
