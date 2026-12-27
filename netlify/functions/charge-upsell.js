@@ -10,6 +10,7 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const Stripe = require('stripe');
+const { applyUpsellToOrder } = require('./lib/upsell');
 
 const SUPABASE_URL     = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -45,7 +46,7 @@ exports.handler = async (event) => {
   // ── Look up the order to get country + currency (never trust frontend amount) ──
   const { data: order, error: orderErr } = await db
     .from('orders')
-    .select('country, plan')
+    .select('country, currency, plan')
     .eq('id', order_id)
     .single();
 
@@ -78,16 +79,19 @@ exports.handler = async (event) => {
     default_usd:700,
   };
 
-  const country = (order.country || 'US').toUpperCase();
-  const cur = UPSELL_PRICES[country] || 'usd';
+  const country    = (order.country || 'US').toUpperCase();
   const isUpsell   = type !== 'downsell';
-  const isDownsell = type === 'downsell';
   const priceMap   = isUpsell ? UPSELL_AMOUNTS : DOWNSELL_AMOUNTS;
+  const orderCur   = (order.currency || '').toLowerCase();
+  const cur        = (orderCur && priceMap[orderCur] !== undefined) ? orderCur : (UPSELL_PRICES[country] || 'usd');
   const amount     = priceMap[cur] ?? priceMap['default_usd'];
   const currency   = cur;
 
   // Determine which themes to generate based on type
   const extraThemes = isUpsell ? UPSELL_THEMES : DOWNSELL_THEMES;
+  const description = isUpsell
+    ? `SnapiBaby – Holiday Pack Upsell (${extraThemes.join(', ')})`
+    : `SnapiBaby – Holiday Theme Downsell (${extraThemes.join(', ')})`;
 
   try {
     // ── Cobrar com 1 clique ───────────────────────────────────
@@ -110,15 +114,21 @@ exports.handler = async (event) => {
 
     console.log('Upsell charge succeeded:', paymentIntent.id, `${amount} ${currency.toUpperCase()}`, extraThemes.join(','));
 
-    // ── Marcar no Supabase ────────────────────────────────────
-    if (order_id) {
-      await db.from('orders').update({
-        upsell_added:   isUpsell,
-        downsell_added: isDownsell,
-        // Adiciona os temas extras ao campo de temas do pedido
-        // O webhook vai ler isso e gerar as fotos
-        upsell_themes:  extraThemes
-      }).eq('id', order_id);
+    // ── Atualizar pedido + comissão de forma atômica (sem double-count com webhook) ──
+    if (order_id && paymentIntent.status === 'succeeded') {
+      const applyRes = await applyUpsellToOrder(db, {
+        orderId: order_id,
+        type: isUpsell ? 'upsell' : 'downsell',
+        extraThemes,
+        amount: paymentIntent.amount || amount,
+        currency: paymentIntent.currency || currency,
+        setProcessing: false,
+      });
+      if (applyRes.error) {
+        console.warn('charge-upsell applyUpsellToOrder warning:', applyRes.error);
+      } else {
+        console.log('charge-upsell order update:', JSON.stringify(applyRes));
+      }
     }
 
     return {

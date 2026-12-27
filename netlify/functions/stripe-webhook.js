@@ -12,6 +12,7 @@ const { createClient } = require('@supabase/supabase-js');
 const Stripe = require('stripe');
 const { toDisplay } = require('./lib/pricing');
 const { calculateCommission } = require('./lib/coupons');
+const { applyUpsellToOrder } = require('./lib/upsell');
 
 const SUPABASE_URL          = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE      = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -83,32 +84,15 @@ exports.handler = async (event) => {
     }
 
     try {
-      const { data: existingOrder } = await db
-        .from('orders')
-        .select('total_paid, currency, influencer_id, commission_percent, upsell_added, downsell_added')
-        .eq('id', orderId)
-        .maybeSingle();
-
-      const updateFields = {
-        upsell_themes:     extraThemes,
-        upsell_added:      meta.type === 'upsell',
-        downsell_added:    meta.type === 'downsell',
-        generation_status: 'processing'
-      };
-
-      // Atualiza total_paid e comissão caso o upsell ainda não tenha sido somado
-      const alreadyMarked = meta.type === 'upsell' ? existingOrder?.upsell_added : existingOrder?.downsell_added;
-      if (existingOrder && !alreadyMarked) {
-        const extraDisplay = toDisplay(Number(paymentIntent.amount || 0), paymentIntent.currency || existingOrder.currency || 'usd');
-        const newTotal = Number((Number(existingOrder.total_paid || 0) + extraDisplay).toFixed(2));
-        updateFields.total_paid = newTotal;
-        if (existingOrder.influencer_id && Number(existingOrder.commission_percent) > 0) {
-          updateFields.commission_amount = calculateCommission(newTotal, existingOrder.commission_percent);
-        }
-      }
-
-      await db.from('orders').update(updateFields).eq('id', orderId);
-      console.log(`Upsell marked for order ${orderId}, themes: ${extraThemes.join(', ')}`);
+      const applyRes = await applyUpsellToOrder(db, {
+        orderId,
+        type: meta.type,
+        extraThemes,
+        amount: paymentIntent.amount || 0,
+        currency: paymentIntent.currency || null,
+        setProcessing: true,
+      });
+      console.log(`Upsell processed for order ${orderId}, themes: ${extraThemes.join(',')}`, JSON.stringify(applyRes));
 
       triggerProcessOrder(orderId, 'upsell').catch(e =>
         console.error('Failed to trigger upsell process-order:', e.message)
